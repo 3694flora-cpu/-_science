@@ -1,0 +1,582 @@
+<!-- ... existing code ... -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+<!-- ... existing code ... -->
+      <button onclick="returnToLobby()" id="btn-home" class="hidden bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-black px-3 py-2 rounded-xl border border-white/20 flex items-center gap-1.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>返回大廳</span>
+      </button>
+
+      <button onclick="switchToStudentMode()" id="btn-switch-student" class="bg-amber-400 hover:bg-amber-300 text-[#25076B] text-xs sm:text-sm font-black px-3 py-2 rounded-xl shadow flex items-center gap-1.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+        <span>學生端介面</span>
+      </button>
+
+      <button onclick="toggleMute()" id="btn-mute" class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-xl border border-white/20 flex items-center justify-center" aria-label="聲音開關">
+<!-- ... existing code ... -->
+              </svg>
+            </button>
+          </div>
+
+          <!-- 課室 QR Code 與學生 iPad 掃碼加入卡片（類似 Kahoot! 加入大廳） -->
+          <div class="bg-[#190449] rounded-3xl p-4 sm:p-5 border-2 border-amber-400/50 shadow-xl">
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-amber-400 text-[#25076B] text-xs font-black px-2.5 py-0.5 rounded-full">
+                學生 iPad / 手機掃碼加入
+              </span>
+              <span class="text-xs font-black text-emerald-300">PIN：482 910</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <!-- 動態生成 QR Code 白色底框 -->
+              <div class="bg-white p-2.5 rounded-2xl shadow-lg flex-shrink-0">
+                <div id="lobby-qrcode" class="w-[124px] h-[124px] flex items-center justify-center"></div>
+              </div>
+
+              <div class="flex-grow text-center sm:text-left">
+                <h4 class="text-base font-black text-white">掃描 QR Code 開啟學生答題器</h4>
+                <p class="text-xs text-purple-200 mt-1 leading-relaxed">
+                  學生掃碼或點擊下方按鈕開啟獨立學生界面，選擇組別後即可同步搶答與查看分數！
+                </p>
+                <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
+                  <button onclick="openStudentWindow()" class="bg-amber-400 hover:bg-amber-300 text-[#25076B] font-black text-xs px-3 py-2 rounded-xl shadow">
+                    開新視窗預覽學生端
+                  </button>
+                  <button onclick="copyStudentLink()" id="btn-copy-link" class="bg-white/15 hover:bg-white/25 text-white font-black text-xs px-3 py-2 rounded-xl border border-white/25">
+                    複製學生連結
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 組學生端連線狀態指示列 -->
+            <div class="mt-3.5 pt-3 border-t border-white/15">
+              <span class="block text-[11px] font-bold text-purple-200 mb-1.5">各組學生裝置連線狀態（亦支援教師大螢幕直接代按）：</span>
+              <div id="lobby-connection-badges" class="flex flex-wrap gap-1.5">
+                <!-- JS 動態更新各組連線狀態 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：題目預覽倒數 (Ready Countdown) ==================== -->
+<!-- ... existing code ... -->
+    <!-- ==================== 畫面 7：獨立學生端答題界面（iPad / 手機專用全螢幕介面） ==================== -->
+    <section id="screen-remote" class="hidden max-w-2xl mx-auto w-full animate-pop">
+      <!-- 步驟 A：學生掃碼／進入後的登入選組畫面 -->
+      <div id="remote-login-box" class="bg-white text-gray-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-400">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-amber-400 text-[#25076B] flex items-center justify-center mx-auto mb-3 shadow">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+          </div>
+          <span class="bg-purple-100 text-purple-900 text-xs font-black px-3 py-1 rounded-full">
+            學生專用答題器
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mt-2">
+            加入「遺傳小偵探」課室
+          </h2>
+          <p class="text-sm font-bold text-gray-500 mt-1">請確認課室 PIN 碼，並點擊你們的小組顏色按鈕</p>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-black text-gray-700 mb-1.5">1. 課室 PIN 碼：</label>
+            <input id="remote-pin-input" type="text" value="482 910" class="w-full text-center text-3xl font-black tracking-widest border-2 border-gray-300 rounded-2xl py-3 focus:border-purple-600 focus:outline-none">
+            <p id="remote-pin-error" class="hidden text-xs font-black text-rose-600 mt-1 text-center">PIN 碼不正確，請輸入 482 910</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-black text-gray-700 mb-2">2. 點擊選擇你們的小組：</label>
+            <div id="remote-team-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- JS 動態生成 5 組大按鈕選組卡片 -->
+            </div>
+          </div>
+
+          <button onclick="connectRemotePad()" class="w-full bg-[#26890C] hover:bg-[#2ea30f] active:translate-y-1 text-white font-black text-2xl py-4 rounded-2xl shadow-xl border-b-8 border-[#185907]">
+            進入小組答題室
+          </button>
+        </div>
+      </div>
+
+      <!-- 步驟 B：學生正式答題大按鍵介面（類似 Kahoot 學生端） -->
+      <div id="remote-pad-box" class="hidden space-y-4">
+        <!-- 頂部小組識別與即時積分條 -->
+        <div id="remote-header-bar" class="bg-white text-gray-900 rounded-2xl p-4 shadow-xl border-4 border-red-500 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="remote-team-badge" class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow">
+              <!-- JS 插入幾何 SVG -->
+            </span>
+            <div>
+              <h3 id="remote-connected-team" class="font-black text-lg sm:text-xl text-gray-900">第 1 組 紅隊</h3>
+              <span id="remote-team-score" class="text-xs sm:text-sm font-black text-purple-800">目前積分：0 分</span>
+            </div>
+          </div>
+          <button onclick="leaveRemoteTeam()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-black text-xs px-3 py-2 rounded-xl">
+            切換組別
+          </button>
+        </div>
+
+        <!-- 狀態 1：等候老師開始或下一題 -->
+        <div id="remote-state-waiting" class="bg-[#381296] border-2 border-purple-400/50 rounded-3xl p-8 text-center shadow-2xl">
+          <div class="w-16 h-16 rounded-full bg-amber-400 text-[#25076B] flex items-center justify-center mx-auto mb-4 animate-bounce shadow-lg">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3 id="remote-wait-title" class="text-2xl font-black text-white">已成功加入課室！</h3>
+          <p id="remote-wait-desc" class="text-sm sm:text-base font-bold text-purple-200 mt-2">
+            請抬頭看老師的大螢幕，題目開始後這裡會出現答題按鍵！
+          </p>
+        </div>
+
+        <!-- 狀態 2：正在作答（特大幾何觸控按鍵＋粵語讀題按鈕） -->
+        <div id="remote-state-answering" class="hidden space-y-3">
+          <div class="bg-white text-gray-900 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-2">
+            <div>
+              <span id="remote-q-num" class="text-xs font-black bg-purple-100 text-purple-900 px-2.5 py-0.5 rounded-md">第 1 題</span>
+              <h4 id="remote-q-title" class="font-black text-base sm:text-lg text-gray-900 mt-1 leading-snug">
+                題目載入中...
+              </h4>
+            </div>
+            <button onclick="speakRemoteQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-black p-3 rounded-xl flex-shrink-0 shadow" aria-label="朗讀題目">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div id="remote-buttons-container" class="grid grid-cols-1 gap-3">
+            <!-- JS 動態生成特大幾何答題按鈕 -->
+          </div>
+        </div>
+
+        <!-- 狀態 3：已鎖定答案，等候揭曉 -->
+        <div id="remote-state-locked" class="hidden bg-emerald-600 border-4 border-emerald-300 rounded-3xl p-8 text-center shadow-2xl">
+          <div class="w-16 h-16 rounded-full bg-white text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-lg">
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-white">已送出答案！</h3>
+          <p id="remote-locked-choice" class="text-lg font-black text-emerald-100 mt-2">你們選擇了：A</p>
+          <p class="text-xs sm:text-sm font-bold text-white/85 mt-3">請看大螢幕等待揭曉正確答案</p>
+        </div>
+
+        <!-- 狀態 4：本題揭曉結果回饋（答對／加油） -->
+        <div id="remote-state-result" class="hidden rounded-3xl p-8 text-center shadow-2xl border-4">
+          <div id="remote-result-icon" class="w-16 h-16 rounded-full bg-white flex items-center justify-center mx-auto mb-3 shadow-lg">
+            <!-- JS 插入打勾或叉號 SVG -->
+          </div>
+          <h3 id="remote-result-title" class="text-3xl font-black text-white">答對了！</h3>
+          <p id="remote-result-points" class="text-xl font-black text-amber-200 mt-1">+850 分</p>
+          <p id="remote-result-explain" class="text-sm font-bold text-white/95 mt-3 bg-black/20 rounded-xl p-3 leading-relaxed">
+            解析文字
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<!-- ... existing code ... -->
+    // 遊戲核心狀態
+    const gameState = {
+      quizMode: 'full',
+      timeLimit: 30,
+      teamCount: 5,
+      teams: [],
+      connectedTeams: new Set(),
+      activeQuestions: [],
+      qIndex: 0,
+      isRevealed: false,
+      qStartTime: 0,
+      timeLeft: 30,
+      timerInterval: null,
+      readyInterval: null,
+      muted: false
+    };
+
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('genetic_detective_5teams') : null;
+    if (channel) {
+      channel.onmessage = (event) => {
+        const data = event.data;
+        if (!data) return;
+
+        // 學生端加入連線通知
+        if (data.type === 'REMOTE_JOIN') {
+          gameState.connectedTeams.add(data.teamId);
+          renderLobbyConnectionBadges();
+          broadcastQuestionState();
+        }
+
+        // 學生端提交答案
+        if (data.type === 'REMOTE_ANSWER' && !gameState.isRevealed) {
+          gameState.connectedTeams.add(data.teamId);
+          submitTeamAnswer(data.teamId, data.choice);
+        }
+
+        // 學生端請求同步目前戰況
+        if (data.type === 'REQUEST_SYNC') {
+          broadcastQuestionState();
+        }
+      };
+    }
+
+    function broadcastQuestionState() {
+      if (!channel) return;
+      const q = gameState.activeQuestions[gameState.qIndex];
+      const screenQuestionVisible = !document.getElementById('screen-question').classList.contains('hidden');
+      const screenRevealVisible = !document.getElementById('screen-reveal').classList.contains('hidden');
+
+      let phase = 'waiting';
+      if (screenQuestionVisible && !gameState.isRevealed) phase = 'answering';
+      else if (screenRevealVisible || gameState.isRevealed) phase = 'revealed';
+
+      channel.postMessage({
+        type: 'GAME_SYNC',
+        phase: phase,
+        qIndex: gameState.qIndex,
+        totalQuestions: gameState.activeQuestions.length,
+        title: q ? q.title : '',
+        options: q ? q.options : [],
+        correctKey: q ? q.correctKey : '',
+        explanation: q ? q.explanation : '',
+        teams: gameState.teams
+      });
+    }
+
+    // 生成課室 QR Code 與複製學生端連結
+    function getStudentModeUrl() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', 'student');
+        url.searchParams.set('pin', '482910');
+        return url.toString();
+      } catch (e) {
+        return window.location.href.split('?')[0] + '?mode=student&pin=482910';
+      }
+    }
+
+    function initLobbyQRCode() {
+      const qrBox = document.getElementById('lobby-qrcode');
+      if (!qrBox || typeof QRCode === 'undefined') return;
+      qrBox.innerHTML = '';
+      const studentUrl = getStudentModeUrl();
+      new QRCode(qrBox, {
+        text: studentUrl,
+        width: 112,
+        height: 112,
+        colorDark: '#190449',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function openStudentWindow() {
+      window.open(getStudentModeUrl(), '_blank', 'width=520,height=820');
+    }
+
+    function copyStudentLink() {
+      const link = getStudentModeUrl();
+      const tempInput = document.createElement('input');
+      tempInput.value = link;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const btn = document.getElementById('btn-copy-link');
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = '已複製學生連結！';
+        btn.classList.add('bg-emerald-600');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('bg-emerald-600');
+        }, 2000);
+      }
+    }
+
+    function renderLobbyConnectionBadges() {
+      const box = document.getElementById('lobby-connection-badges');
+      if (!box) return;
+      box.innerHTML = '';
+      for (let i = 0; i < gameState.teamCount; i++) {
+        const st = TEAM_STYLES[i];
+        const isConnected = gameState.connectedTeams.has(i);
+        const name = gameState.teams[i]?.name || st.name;
+        const badge = document.createElement('span');
+        badge.className = isConnected
+          ? 'inline-flex items-center gap-1.5 bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-xs font-black px-2.5 py-1 rounded-lg'
+          : 'inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-purple-200 text-xs font-bold px-2.5 py-1 rounded-lg';
+        badge.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-400 animate-ping' : 'bg-gray-400'}"></span>
+          <span>${name}${isConnected ? '（已連線）' : ''}</span>
+        `;
+        box.appendChild(badge);
+      }
+    }
+
+    // ==================== 3. Web Audio 音效與粵語 TTS ====================
+<!-- ... existing code ... -->
+      const homeBtn = document.getElementById('btn-home');
+      const switchStudentBtn = document.getElementById('btn-switch-student');
+      if (screenId === 'lobby') {
+        homeBtn.classList.add('hidden');
+        if (switchStudentBtn) switchStudentBtn.classList.remove('hidden');
+      } else if (screenId === 'remote') {
+        homeBtn.classList.remove('hidden');
+        if (switchStudentBtn) switchStudentBtn.classList.add('hidden');
+      } else {
+        homeBtn.classList.remove('hidden');
+        if (switchStudentBtn) switchStudentBtn.classList.add('hidden');
+      }
+    }
+<!-- ... existing code ... -->
+        container.appendChild(item);
+      }
+      gameState.teams = updatedTeams;
+      renderLobbyConnectionBadges();
+    }
+
+    function updateTeamName(idx, val) {
+      if (gameState.teams[idx]) {
+        gameState.teams[idx].name = val.trim() || TEAM_STYLES[idx].name;
+        renderLobbyConnectionBadges();
+      }
+    }
+<!-- ... existing code ... -->
+      renderTeamBuzzers();
+      showScreen('question');
+      broadcastQuestionState();
+      speakCurrentQuestion();
+
+      // 計時條控制
+<!-- ... existing code ... -->
+      showScreen('reveal');
+      broadcastQuestionState();
+      speakExplanation();
+    }
+<!-- ... existing code ... -->
+    // ==================== 8. 獨立學生端答題器（QR Code / 分頁連線） ====================
+    let remoteTeamId = 0;
+    let selectedRemoteTeam = 0;
+    let currentRemoteQuestion = null;
+    let remoteLockedChoice = null;
+
+    function switchToStudentMode() {
+      openRemoteJoinModal();
+    }
+
+    function openRemoteJoinModal() {
+      renderRemoteTeamSelector();
+      document.getElementById('remote-login-box').classList.remove('hidden');
+      document.getElementById('remote-pad-box').classList.add('hidden');
+      showScreen('remote');
+    }
+
+    function renderRemoteTeamSelector() {
+      const box = document.getElementById('remote-team-cards');
+      if (!box) return;
+      box.innerHTML = '';
+      TEAM_STYLES.forEach((st, idx) => {
+        const isSelected = (selectedRemoteTeam === idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          selectedRemoteTeam = idx;
+          renderRemoteTeamSelector();
+        };
+        btn.className = isSelected
+          ? `flex items-center gap-3 p-3.5 rounded-2xl border-4 ${st.border} ${st.bgSoft} shadow-md text-left transition-all`
+          : 'flex items-center gap-3 p-3.5 rounded-2xl border-2 border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-all';
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl ${st.badgeBg} text-white flex items-center justify-center flex-shrink-0 shadow">
+            ${st.shapeSvg}
+          </span>
+          <span class="font-black text-base text-gray-900">${st.name}</span>
+        `;
+        box.appendChild(btn);
+      });
+    }
+
+    function connectRemotePad() {
+      const pinVal = document.getElementById('remote-pin-input').value.replace(/\s+/g, '');
+      const errEl = document.getElementById('remote-pin-error');
+      if (pinVal !== '482910') {
+        document.getElementById('remote-pin-input').classList.add('border-rose-500');
+        if (errEl) errEl.classList.remove('hidden');
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      remoteTeamId = selectedRemoteTeam;
+      remoteLockedChoice = null;
+
+      const st = TEAM_STYLES[remoteTeamId];
+      document.getElementById('remote-login-box').classList.add('hidden');
+      document.getElementById('remote-pad-box').classList.remove('hidden');
+
+      const headerBar = document.getElementById('remote-header-bar');
+      headerBar.className = `bg-white text-gray-900 rounded-2xl p-4 shadow-xl border-4 ${st.border} flex items-center justify-between gap-2`;
+      const badge = document.getElementById('remote-team-badge');
+      badge.className = `w-10 h-10 rounded-xl ${st.badgeBg} text-white flex items-center justify-center shadow`;
+      badge.innerHTML = st.shapeSvg;
+      document.getElementById('remote-connected-team').textContent = st.name;
+
+      setRemoteSubState('waiting');
+      if (channel) {
+        channel.postMessage({ type: 'REMOTE_JOIN', teamId: remoteTeamId });
+        channel.postMessage({ type: 'REQUEST_SYNC' });
+      }
+    }
+
+    function leaveRemoteTeam() {
+      document.getElementById('remote-pad-box').classList.add('hidden');
+      document.getElementById('remote-login-box').classList.remove('hidden');
+      renderRemoteTeamSelector();
+    }
+
+    function setRemoteSubState(stateName) {
+      ['waiting', 'answering', 'locked', 'result'].forEach(s => {
+        const el = document.getElementById(`remote-state-${s}`);
+        if (el) el.classList.add('hidden');
+      });
+      const active = document.getElementById(`remote-state-${stateName}`);
+      if (active) active.classList.remove('hidden');
+    }
+
+    function renderRemoteButtons(optionsList) {
+      const container = document.getElementById('remote-buttons-container');
+      container.innerHTML = '';
+      optionsList.forEach((opt, idx) => {
+        const st = OPTION_STYLES[idx];
+        const btn = document.createElement('button');
+        btn.onclick = () => sendRemoteAnswer(opt.key, opt.label);
+        btn.className = `kahoot-btn ${st.bg} ${st.hover} text-white font-black text-xl sm:text-2xl py-6 px-5 rounded-2xl shadow-lg border-b-8 ${st.border} flex items-center justify-start gap-4 text-left`;
+        btn.innerHTML = `
+          <span class="w-11 h-11 rounded-xl bg-black/20 flex items-center justify-center flex-shrink-0">
+            ${st.svg}
+          </span>
+          <span>${opt.key} · ${opt.label}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function speakRemoteQuestion() {
+      if (!currentRemoteQuestion) return;
+      const optsSpeech = currentRemoteQuestion.options.map(o => `${o.key}，${o.label}`).join('；');
+      speakText(`${currentRemoteQuestion.title}。${optsSpeech}。`);
+    }
+
+    if (channel) {
+      channel.addEventListener('message', (event) => {
+        const data = event.data;
+        if (!data || data.type !== 'GAME_SYNC') return;
+        if (document.getElementById('remote-pad-box').classList.contains('hidden')) return;
+
+        // 更新小組即時分數
+        const myTeam = data.teams && data.teams[remoteTeamId];
+        if (myTeam) {
+          document.getElementById('remote-team-score').textContent = `目前積分：${myTeam.score} 分`;
+        }
+
+        if (data.phase === 'answering') {
+          const isNewQuestion = !currentRemoteQuestion || currentRemoteQuestion.qIndex !== data.qIndex;
+          currentRemoteQuestion = data;
+          if (isNewQuestion) {
+            remoteLockedChoice = null;
+          }
+          if (remoteLockedChoice) {
+            setRemoteSubState('locked');
+          } else {
+            document.getElementById('remote-q-num').textContent = `第 ${data.qIndex + 1} / ${data.totalQuestions} 題`;
+            document.getElementById('remote-q-title').textContent = data.title;
+            renderRemoteButtons(data.options);
+            setRemoteSubState('answering');
+          }
+        } else if (data.phase === 'revealed') {
+          const resultBox = document.getElementById('remote-state-result');
+          const iconBox = document.getElementById('remote-result-icon');
+          const titleEl = document.getElementById('remote-result-title');
+          const ptsEl = document.getElementById('remote-result-points');
+          const expEl = document.getElementById('remote-result-explain');
+
+          const isCorrect = myTeam ? myTeam.lastCorrect : (remoteLockedChoice === data.correctKey);
+          const pts = myTeam ? myTeam.lastPoints : 0;
+
+          if (isCorrect) {
+            resultBox.className = 'rounded-3xl p-8 text-center shadow-2xl border-4 bg-emerald-600 border-emerald-300';
+            iconBox.className = 'w-16 h-16 rounded-full bg-white text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-lg';
+            iconBox.innerHTML = '<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>';
+            titleEl.textContent = '太棒了，答對了！';
+            ptsEl.textContent = `+${pts} 分`;
+          } else {
+            resultBox.className = 'rounded-3xl p-8 text-center shadow-2xl border-4 bg-rose-600 border-rose-300';
+            iconBox.className = 'w-16 h-16 rounded-full bg-white text-rose-600 flex items-center justify-center mx-auto mb-3 shadow-lg';
+            iconBox.innerHTML = '<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+            titleEl.textContent = '再接再厲，下次一定得！';
+            ptsEl.textContent = `正確答案：${data.correctKey}`;
+          }
+          expEl.textContent = data.explanation;
+          setRemoteSubState('result');
+        } else {
+          setRemoteSubState('waiting');
+        }
+      });
+    }
+
+    function sendRemoteAnswer(choiceKey, choiceLabel) {
+      if (remoteLockedChoice) return;
+      playTone('buzz');
+      remoteLockedChoice = choiceKey;
+      if (channel) {
+        channel.postMessage({
+          type: 'REMOTE_ANSWER',
+          teamId: remoteTeamId,
+          choice: choiceKey
+        });
+      }
+      document.getElementById('remote-locked-choice').textContent = `你們選擇了：${choiceKey} · ${choiceLabel}`;
+      setRemoteSubState('locked');
+    }
+
+    // ==================== 9. 初始化（預先載入全部 12 張真實照片 ＋ 檢查 QR Code 學生模式） ====================
+    window.onload = function() {
+      QUESTIONS.forEach(q => {
+        const pre = new Image();
+        pre.src = q.imageUrl;
+      });
+      setTeamCount(5);
+      selectQuizMode('full');
+      selectTimer(30);
+      initLobbyQRCode();
+
+      // 若透過掃描 QR Code（帶有 ?mode=student）開啟，直接進入學生端畫面
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'student') {
+        const pinParam = params.get('pin');
+        if (pinParam) {
+          document.getElementById('remote-pin-input').value = pinParam;
+        }
+        openRemoteJoinModal();
+      }
+    };
+  </script>
+</body>
+</html>
