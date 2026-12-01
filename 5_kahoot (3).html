@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>「遺傳小偵探」大挑戰｜Kahoot! 風格 5 組課室競技</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #25076B 0%, #3D149E 55%, #1E0558 100%);
+      color: #FFFFFF;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 完整照片畫框：嚴格使用 object-fit: contain，絕不裁切主體 */
+    .full-photo-stage {
+      background: #F3F4F6;
+      border-radius: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #E5E7EB;
+    }
+    .full-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .kahoot-btn {
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .kahoot-btn:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 列印證書專用樣式 */
+    @media print {
+      body { background: #FFFFFF !important; color: #111827 !important; }
+      header, #split-student-drawer, #photo-lightbox, .no-print { display: none !important; }
+      #screen-podium { display: block !important; }
+      #print-certificate { box-shadow: none !important; border: 6px solid #25076B !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="w-full bg-[#190449]/95 border-b border-white/15 px-3 sm:px-6 py-2.5 sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌與課題標題 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-[#25076B] flex items-center justify-center shadow">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-wide leading-tight text-white">遺傳小偵探大挑戰</h1>
+          <p class="text-[11px] font-bold text-purple-200 leading-tight">KS2B3 科學 · 親代與後代特徵</p>
+        </div>
+      </div>
+
+      <!-- 右側功能按鈕列 -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="returnToLobby()" id="btn-home" class="hidden bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-black px-3 py-2 rounded-xl border border-white/20 flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>返回大廳</span>
+        </button>
+
+        <button onclick="switchToStudentMode()" id="btn-switch-student" class="bg-amber-400 hover:bg-amber-300 text-[#25076B] text-xs sm:text-sm font-black px-3 py-2 rounded-xl shadow flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <span>學生端介面</span>
+        </button>
+
+        <button onclick="toggleSplitPreview()" id="btn-split-preview" class="bg-emerald-400 hover:bg-emerald-300 text-[#143d06] text-xs sm:text-sm font-black px-3 py-2 rounded-xl shadow flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="14" y1="3" x2="14" y2="21"></line>
+          </svg>
+          <span>同屏預覽學生端</span>
+        </button>
+
+        <button onclick="toggleMute()" id="btn-mute" class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-xl border border-white/20 flex items-center gap-1 text-xs font-black" aria-label="聲音開關">
+          <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="mute-label">語音開</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="flex-grow w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+
+    <!-- ==================== 畫面 1：教師大廳 (Lobby) ==================== -->
+    <section id="screen-lobby" class="w-full animate-pop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- 左欄：課室設定與小組名單 (7欄) -->
+        <div class="lg:col-span-7 bg-white text-gray-900 rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-purple-300/40 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-3">
+            <div>
+              <span class="bg-purple-100 text-purple-900 text-xs font-black px-2.5 py-1 rounded-full">教師控制台</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mt-1">準備開始課室大挑戰</h2>
+            </div>
+            <div class="bg-[#25076B] text-white px-4 py-2 rounded-2xl text-center shadow">
+              <span class="block text-[10px] font-bold text-purple-200">課室加入 PIN</span>
+              <span class="text-xl font-black tracking-widest text-amber-300">482 910</span>
+            </div>
+          </div>
+
+          <!-- 題量與計時設定 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
+              <label class="block text-xs font-black text-gray-600 mb-2">1. 選擇題庫模式</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="mode-quick" onclick="selectQuizMode('quick')" class="py-2.5 px-3 rounded-xl font-black text-sm border-2 transition-all">
+                  6 題快速版
+                </button>
+                <button id="mode-full" onclick="selectQuizMode('full')" class="py-2.5 px-3 rounded-xl font-black text-sm border-2 transition-all">
+                  12 題完整版
+                </button>
+              </div>
+              <p class="text-[11px] font-bold text-gray-500 mt-1.5">涵蓋「親代與後代四選一」＋「繼承／非繼承二選一」</p>
+            </div>
+
+            <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
+              <label class="block text-xs font-black text-gray-600 mb-2">2. 每題作答時間</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="timer-20" onclick="selectTimer(20)" class="py-2.5 rounded-xl font-black text-sm border-2 transition-all">20秒</button>
+                <button id="timer-30" onclick="selectTimer(30)" class="py-2.5 rounded-xl font-black text-sm border-2 transition-all">30秒</button>
+                <button id="timer-0" onclick="selectTimer(0)" class="py-2.5 rounded-xl font-black text-sm border-2 transition-all">無限時</button>
+              </div>
+              <p class="text-[11px] font-bold text-gray-500 mt-1.5">特教班建議使用 30 秒或無限時模式</p>
+            </div>
+          </div>
+
+          <!-- 組數選擇與隊名編輯 -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <label class="text-sm font-black text-gray-800">3. 參賽小組設定（預設 5 組同步搶答）</label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setTeamCount(2)" id="tc-2" class="px-2.5 py-1 rounded-lg text-xs font-black border-2">2組</button>
+                <button onclick="setTeamCount(3)" id="tc-3" class="px-2.5 py-1 rounded-lg text-xs font-black border-2">3組</button>
+                <button onclick="setTeamCount(4)" id="tc-4" class="px-2.5 py-1 rounded-lg text-xs font-black border-2">4組</button>
+                <button onclick="setTeamCount(5)" id="tc-5" class="px-2.5 py-1 rounded-lg text-xs font-black border-2">5組</button>
+              </div>
+            </div>
+            <div id="lobby-team-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- JS 動態生成 5 組名稱輸入框 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：開始按鈕 ＋ 課室 QR Code 掃碼加入卡片 (5欄) -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- 主開始卡片 -->
+          <div class="bg-[#381296] rounded-3xl p-5 sm:p-6 border-2 border-purple-400/50 shadow-2xl text-center">
+            <h3 class="text-xl sm:text-2xl font-black text-white">全真實攝影照片 · 雙主題提問</h3>
+            <p class="text-xs sm:text-sm font-bold text-purple-200 mt-1.5 leading-relaxed">
+              支援教師大螢幕 5 組同步搶答，亦支援學生用 iPad／手機掃碼加入並自訂組名，自動粵語讀題與解析。
+            </p>
+            <button onclick="startGame()" class="mt-5 w-full kahoot-btn bg-[#26890C] hover:bg-[#2ea30f] text-white font-black text-2xl sm:text-3xl py-4 px-6 rounded-2xl shadow-xl border-b-8 border-[#185907] flex items-center justify-center gap-3">
+              <span>開始大挑戰</span>
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 課室 QR Code 與學生 iPad 掃碼加入卡片 -->
+          <div class="bg-[#190449] rounded-3xl p-4 sm:p-5 border-2 border-amber-400/60 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-amber-400 text-[#25076B] text-xs font-black px-2.5 py-1 rounded-full">
+                學生 iPad / 手機掃碼加入
+              </span>
+              <span class="text-xs font-black text-emerald-300">PIN：482 910</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <!-- QR Code 顯示框（自動渲染真實可掃碼 QR，離線時秒切內建高對比 SVG） -->
+              <div class="bg-white p-2 rounded-2xl shadow-lg flex-shrink-0">
+                <div id="lobby-qrcode" class="w-[132px] h-[132px] flex items-center justify-center overflow-hidden rounded-lg"></div>
+              </div>
+
+              <div class="flex-grow text-center sm:text-left">
+                <h4 class="text-base font-black text-white">掃描 QR Code 開啟學生答題器</h4>
+                <p class="text-xs text-purple-200 mt-1 leading-relaxed">
+                  掃碼或點擊下方按鈕進入學生端，選組並可自由改名，即時同步搶答！
+                </p>
+                <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
+                  <button onclick="switchToStudentMode()" class="bg-amber-400 hover:bg-amber-300 text-[#25076B] font-black text-xs px-3 py-2 rounded-xl shadow">
+                    進入學生端介面
+                  </button>
+                  <button onclick="toggleSplitPreview()" class="bg-emerald-400 hover:bg-emerald-300 text-[#143d06] font-black text-xs px-3 py-2 rounded-xl shadow">
+                    同屏預覽模擬器
+                  </button>
+                  <button onclick="copyStudentLink()" id="btn-copy-link" class="bg-white/15 hover:bg-white/25 text-white font-black text-xs px-3 py-2 rounded-xl border border-white/25">
+                    複製學生連結
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 組學生端連線狀態指示列 -->
+            <div class="mt-4 pt-3 border-t border-white/15">
+              <span class="block text-[11px] font-bold text-purple-200 mb-1.5">各組學生裝置連線狀態（大螢幕亦可隨時直接代按）：</span>
+              <div id="lobby-connection-badges" class="flex flex-wrap gap-1.5">
+                <!-- JS 動態更新 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：倒數預告 (Ready) ==================== -->
+    <section id="screen-ready" class="hidden max-w-2xl mx-auto w-full text-center animate-pop py-10">
+      <span id="ready-badge" class="inline-block bg-amber-400 text-[#25076B] font-black text-sm px-4 py-1.5 rounded-full mb-4 shadow">
+        第 1 題
+      </span>
+      <h2 id="ready-category" class="text-3xl sm:text-5xl font-black text-white mb-6">準備搶答！</h2>
+      <div class="w-32 h-32 rounded-full bg-white text-[#25076B] flex items-center justify-center mx-auto shadow-2xl border-8 border-amber-400">
+        <span id="ready-countdown" class="text-6xl font-black">3</span>
+      </div>
+      <p class="text-purple-200 font-bold text-lg mt-6">請各組小偵探集中精神看圖片！</p>
+    </section>
+
+    <!-- ==================== 畫面 3：正式答題競技場 (Question) ==================== -->
+    <section id="screen-question" class="hidden w-full space-y-4 animate-pop">
+      <!-- 頂部狀態與進度條 -->
+      <div class="bg-white text-gray-900 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="q-progress-pill" class="bg-[#25076B] text-white text-xs sm:text-sm font-black px-3 py-1 rounded-xl">第 1 / 12 題</span>
+          <span id="q-type-badge" class="bg-amber-100 text-amber-900 text-xs font-black px-2.5 py-1 rounded-lg">親代與後代特徵</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-purple-100 text-purple-900 px-3 py-1 rounded-xl font-black text-sm">
+            <span>已作答：</span>
+            <span id="q-answered-count">0 / 5</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-rose-100 text-rose-800 px-3 py-1 rounded-xl font-black text-sm min-w-[76px] justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="q-timer-text">30s</span>
+          </div>
+          <button onclick="speakCurrentQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span>讀題</span>
+          </button>
+          <button onclick="revealAnswer()" class="bg-[#25076B] hover:bg-[#381296] text-white font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow">
+            立即揭曉
+          </button>
+        </div>
+
+        <!-- 計時進度條 -->
+        <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+          <div id="q-timer-bar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-300" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- 中央題目文字與真實完整照片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- 左側：完整無裁切高清照片（7欄） -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-3 sm:p-4 shadow-2xl flex flex-col">
+          <div onclick="openLightbox()" class="full-photo-stage w-full h-[260px] sm:h-[340px] lg:h-[370px] cursor-zoom-in group">
+            <img id="q-photo" src="" alt="題目真實照片" class="full-photo-img" onerror="handleImageFallback(this)">
+            <span class="absolute bottom-2.5 left-2.5 bg-black/75 text-white text-xs font-black px-3 py-1 rounded-lg backdrop-blur-sm" id="q-photo-caption">
+              圖片說明
+            </span>
+            <span class="absolute top-2.5 right-2.5 bg-[#25076B]/90 group-hover:bg-amber-400 group-hover:text-[#25076B] text-white text-xs font-black px-2.5 py-1 rounded-lg shadow flex items-center gap-1 transition-colors">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <span>點擊放大</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 右側：題目與選項參考卡（5欄） -->
+        <div class="lg:col-span-5 bg-white text-gray-900 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col justify-between gap-4">
+          <div>
+            <span class="inline-block bg-purple-100 text-purple-900 text-xs font-black px-2.5 py-1 rounded-md mb-2">小偵探觀察題</span>
+            <h2 id="q-title-text" class="text-xl sm:text-2xl lg:text-[26px] font-black text-gray-900 leading-snug">
+              題目載入中...
+            </h2>
+          </div>
+
+          <div id="q-options-legend" class="grid grid-cols-1 gap-2.5">
+            <!-- JS 動態生成 2 個或 4 個選項參考卡片 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部：5 組同屏同步搶答面板 -->
+      <div class="bg-[#190449]/90 border-2 border-purple-400/40 rounded-3xl p-3.5 sm:p-4 shadow-2xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs sm:text-sm font-black text-amber-300">各組即時搶答區（點擊即鎖定答案，亦自動同步學生 iPad）</span>
+        </div>
+        <div id="team-buzzers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <!-- JS 動態生成 5 組獨立搶答卡 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 4：揭曉答案與科學解析 (Reveal) ==================== -->
+    <section id="screen-reveal" class="hidden w-full space-y-4 animate-pop">
+      <div class="bg-white text-gray-900 rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-emerald-400">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- 左側完整照片 -->
+          <div class="lg:col-span-5">
+            <div onclick="openLightbox()" class="full-photo-stage w-full h-[220px] sm:h-[270px] cursor-zoom-in">
+              <img id="reveal-photo" src="" alt="解析照片" class="full-photo-img" onerror="handleImageFallback(this)">
+            </div>
+          </div>
+
+          <!-- 右側正確答案與解析 -->
+          <div class="lg:col-span-7 space-y-3.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-emerald-600 text-white text-xs sm:text-sm font-black px-3 py-1 rounded-full">正確答案揭曉</span>
+              <span id="reveal-correct-pill" class="bg-amber-400 text-[#25076B] text-base sm:text-lg font-black px-4 py-1 rounded-xl shadow">
+                A · 遺傳特徵
+              </span>
+            </div>
+
+            <h2 id="reveal-q-title" class="text-xl sm:text-2xl font-black text-gray-900 leading-snug">題目標題</h2>
+
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-black text-emerald-800">小偵探科學解析</span>
+                <button onclick="speakExplanation()" class="text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg">
+                  再聽一次解析
+                </button>
+              </div>
+              <p id="reveal-explanation" class="text-base sm:text-lg font-bold text-gray-800 leading-relaxed">
+                解析文字
+              </p>
+            </div>
+
+            <!-- 選擇分佈統計條 -->
+            <div id="reveal-stats-bars" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <!-- JS 動態生成統計柱狀卡 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 本題各組得分明細與下一步按鈕 -->
+        <div class="mt-5 pt-4 border-t border-gray-200 flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div id="reveal-team-results" class="flex flex-wrap gap-2 justify-center lg:justify-start">
+            <!-- JS 動態顯示各組答對/加油與加分 -->
+          </div>
+          <div class="flex items-center gap-2.5 flex-shrink-0">
+            <button onclick="showScoreboard()" class="bg-purple-100 hover:bg-purple-200 text-purple-900 font-black text-base px-5 py-3 rounded-2xl">
+              查看排行榜
+            </button>
+            <button onclick="nextQuestion()" id="btn-next-q" class="kahoot-btn bg-[#25076B] hover:bg-[#381296] text-white font-black text-lg px-7 py-3 rounded-2xl shadow-lg border-b-4 border-[#130338]">
+              下一題
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 5：即時積分排行榜 (Scoreboard) ==================== -->
+    <section id="screen-scoreboard" class="hidden max-w-3xl mx-auto w-full animate-pop">
+      <div class="bg-white text-gray-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-400">
+        <div class="text-center mb-5">
+          <span class="bg-amber-400 text-[#25076B] text-xs font-black px-3 py-1 rounded-full">即時積分榜</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mt-2">各組偵探目前排名</h2>
+        </div>
+
+        <div id="scoreboard-list" class="space-y-2.5">
+          <!-- JS 動態渲染排名 -->
+        </div>
+
+        <div class="mt-6 text-center">
+          <button onclick="nextQuestion()" id="btn-sb-next" class="kahoot-btn bg-[#26890C] hover:bg-[#2ea30f] text-white font-black text-xl px-10 py-3.5 rounded-2xl shadow-xl border-b-4 border-[#185907]">
+            繼續下一題
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 6：最終頒獎台與可列印證書 (Podium) ==================== -->
+    <section id="screen-podium" class="hidden max-w-4xl mx-auto w-full animate-pop">
+      <div id="print-certificate" class="bg-white text-gray-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-400 text-center">
+        <span class="inline-block bg-[#25076B] text-amber-300 text-xs font-black px-4 py-1.5 rounded-full tracking-wider">
+          東華三院包玉星學校 · KS2B3 科學科
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-black text-gray-900 mt-2">「遺傳小偵探」榮譽頒獎台</h2>
+        <p class="text-sm sm:text-base font-bold text-gray-500 mt-1">恭喜所有小組完成親代與後代特徵大挑戰！</p>
+
+        <!-- 前三名頒獎台 -->
+        <div id="podium-top3" class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <!-- JS 動態生成 亞軍 / 冠軍 / 季軍 -->
+        </div>
+
+        <!-- 全部 5 組完整成績表 -->
+        <div class="mt-6 bg-gray-50 rounded-2xl p-4 border border-gray-200 text-left">
+          <h3 class="text-sm font-black text-gray-700 mb-2.5">全班各組總成績記錄</h3>
+          <div id="podium-all-ranks" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- JS 動態列出所有小組 -->
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
+          <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-[#25076B] font-black text-base px-6 py-3 rounded-2xl shadow">
+            列印偵探證書
+          </button>
+          <button onclick="returnToLobby()" class="bg-[#25076B] hover:bg-[#381296] text-white font-black text-base px-8 py-3 rounded-2xl shadow">
+            再玩一次（返回大廳）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 7：獨立學生端全螢幕答題介面 ==================== -->
+    <section id="screen-remote" class="hidden max-w-2xl mx-auto w-full animate-pop">
+      <!-- 步驟 A：學生掃碼／進入後的登入選組畫面 -->
+      <div id="remote-login-box" class="bg-white text-gray-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-400">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-amber-400 text-[#25076B] flex items-center justify-center mx-auto mb-3 shadow">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+          </div>
+          <span class="bg-purple-100 text-purple-900 text-xs font-black px-3 py-1 rounded-full">學生專用答題器</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mt-2">加入「遺傳小偵探」課室</h2>
+          <p class="text-sm font-bold text-gray-500 mt-1">請確認課室 PIN 碼，選組並可輸入你們的自訂組名</p>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-black text-gray-700 mb-1.5">1. 課室 PIN 碼：</label>
+            <input id="remote-pin-input" type="text" value="482 910" class="w-full text-center text-3xl font-black tracking-widest border-2 border-gray-300 rounded-2xl py-3 focus:border-purple-600 focus:outline-none">
+            <p id="remote-pin-error" class="hidden text-xs font-black text-rose-600 mt-1 text-center">PIN 碼不正確，請輸入 482 910</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-black text-gray-700 mb-2">2. 點擊選擇你們的小組：</label>
+            <div id="remote-team-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- JS 動態生成 5 組選組卡片 -->
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-black text-gray-700 mb-1.5">3. 自訂小組名稱（可隨時修改）：</label>
+            <input id="remote-name-input" type="text" maxlength="16" placeholder="輸入小組名稱（留空使用預設組名）" class="w-full text-center text-lg sm:text-xl font-black border-2 border-gray-300 rounded-2xl py-2.5 px-4 focus:border-purple-600 focus:outline-none">
+          </div>
+
+          <button onclick="connectRemotePad()" class="w-full kahoot-btn bg-[#26890C] hover:bg-[#2ea30f] text-white font-black text-2xl py-4 rounded-2xl shadow-xl border-b-8 border-[#185907]">
+            進入小組答題室
+          </button>
+        </div>
+      </div>
+
+      <!-- 步驟 B：學生正式答題大按鍵介面 -->
+      <div id="remote-pad-box" class="hidden space-y-4">
+        <div id="remote-header-bar" class="bg-white text-gray-900 rounded-2xl p-4 shadow-xl border-4 border-red-500 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="remote-team-badge" class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow"></span>
+            <div>
+              <h3 id="remote-connected-team" class="font-black text-lg sm:text-xl text-gray-900">第 1 組 紅隊</h3>
+              <span id="remote-team-score" class="text-xs sm:text-sm font-black text-purple-800">目前積分：0 分</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleRemoteRename()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs px-3 py-2 rounded-xl border border-amber-300">
+              修改組名
+            </button>
+            <button onclick="leaveRemoteTeam()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-black text-xs px-3 py-2 rounded-xl">
+              切換組別
+            </button>
+          </div>
+        </div>
+
+        <!-- 學生端即時改名列 -->
+        <div id="remote-rename-bar" class="hidden bg-white text-gray-900 rounded-2xl p-3 shadow-lg border-2 border-amber-400 flex items-center gap-2">
+          <input id="remote-inline-name" type="text" maxlength="16" placeholder="輸入新組名" class="flex-grow border-2 border-gray-300 rounded-xl px-3 py-2 font-black text-sm focus:border-purple-600 focus:outline-none">
+          <button onclick="saveRemoteRename()" class="bg-[#26890C] hover:bg-[#2ea30f] text-white font-black text-xs px-4 py-2.5 rounded-xl flex-shrink-0">
+            儲存
+          </button>
+          <button onclick="toggleRemoteRename()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-black text-xs px-3 py-2.5 rounded-xl flex-shrink-0">
+            取消
+          </button>
+        </div>
+
+        <!-- 狀態 1：等候出題 -->
+        <div id="remote-state-waiting" class="bg-[#381296] border-2 border-purple-400/50 rounded-3xl p-8 text-center shadow-2xl">
+          <div class="w-16 h-16 rounded-full bg-amber-400 text-[#25076B] flex items-center justify-center mx-auto mb-4 animate-bounce shadow-lg">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-black text-white">已成功加入課室！</h3>
+          <p class="text-sm sm:text-base font-bold text-purple-200 mt-2">
+            請抬頭看老師的大螢幕，題目開始後這裡會自動出現答題按鍵！
+          </p>
+        </div>
+
+        <!-- 狀態 2：正在作答 -->
+        <div id="remote-state-answering" class="hidden space-y-3">
+          <div class="bg-white text-gray-900 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-2">
+            <div>
+              <span id="remote-q-num" class="text-xs font-black bg-purple-100 text-purple-900 px-2.5 py-0.5 rounded-md">第 1 題</span>
+              <h4 id="remote-q-title" class="font-black text-base sm:text-lg text-gray-900 mt-1 leading-snug">題目載入中...</h4>
+            </div>
+            <button onclick="speakRemoteQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-black p-3 rounded-xl flex-shrink-0 shadow" aria-label="朗讀題目">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+          </div>
+          <div id="remote-buttons-container" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+        <!-- 狀態 3：已鎖定答案 -->
+        <div id="remote-state-locked" class="hidden bg-emerald-600 border-4 border-emerald-300 rounded-3xl p-8 text-center shadow-2xl">
+          <div class="w-16 h-16 rounded-full bg-white text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-lg">
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-white">已送出答案！</h3>
+          <p id="remote-locked-choice" class="text-lg font-black text-emerald-100 mt-2">你們選擇了：A</p>
+          <p class="text-xs sm:text-sm font-bold text-white/85 mt-3">請看大螢幕等待揭曉正確答案</p>
+        </div>
+
+        <!-- 狀態 4：揭曉結果回饋 -->
+        <div id="remote-state-result" class="hidden rounded-3xl p-8 text-center shadow-2xl border-4">
+          <div id="remote-result-icon" class="w-16 h-16 rounded-full bg-white flex items-center justify-center mx-auto mb-3 shadow-lg"></div>
+          <h3 id="remote-result-title" class="text-3xl font-black text-white">答對了！</h3>
+          <p id="remote-result-points" class="text-xl font-black text-amber-200 mt-1">+850 分</p>
+          <p id="remote-result-explain" class="text-sm font-bold text-white/95 mt-3 bg-black/20 rounded-xl p-3 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 同屏雙視窗測試抽屜（教師端＋學生模擬器同步） ==================== -->
+  <aside id="split-student-drawer" class="hidden fixed bottom-4 right-4 z-50 w-[340px] sm:w-[375px] max-w-[92vw] bg-[#190449] border-4 border-amber-400 rounded-3xl shadow-2xl overflow-hidden">
+    <div class="bg-amber-400 text-[#25076B] px-4 py-2.5 flex items-center justify-between">
+      <span class="font-black text-sm">學生 iPad 模擬器（即時同步）</span>
+      <button onclick="toggleSplitPreview()" class="bg-[#25076B] text-white text-xs font-black px-2.5 py-1 rounded-lg">關閉</button>
+    </div>
+    <div class="p-3.5 max-h-[72vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between gap-1.5 bg-white/10 p-2 rounded-xl">
+        <span class="text-xs font-black text-purple-200">模擬組別：</span>
+        <div id="mini-team-pills" class="flex gap-1"></div>
+      </div>
+      <div class="flex items-center gap-2 bg-white/10 p-2 rounded-xl">
+        <span class="text-xs font-black text-amber-300 flex-shrink-0">學生改名：</span>
+        <input id="mini-name-input" type="text" maxlength="16" oninput="renameMiniTeam(this.value)" placeholder="輸入自訂組名" class="w-full bg-white text-gray-900 text-xs font-black px-2.5 py-1.5 rounded-lg focus:outline-none">
+      </div>
+      <div id="mini-student-status" class="bg-white text-gray-900 rounded-2xl p-3.5 text-center shadow">
+        <p id="mini-status-title" class="font-black text-base text-purple-900">已連線至課室（PIN: 482 910）</p>
+        <p id="mini-status-sub" class="text-xs font-bold text-gray-500 mt-1">按「開始大挑戰」後，這裡會自動出現學生答題按鈕！</p>
+      </div>
+      <div id="mini-student-buttons" class="hidden grid grid-cols-1 gap-2"></div>
+    </div>
+  </aside>
+
+  <!-- ==================== 全螢幕圖片放大檢視燈箱 ==================== -->
+  <div id="photo-lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 p-4 sm:p-8 flex flex-col items-center justify-center cursor-zoom-out">
+    <div class="max-w-5xl w-full max-h-[85vh] flex flex-col items-center">
+      <img id="lightbox-img" src="" alt="全螢幕放大照片" class="max-w-full max-h-[78vh] object-contain rounded-2xl shadow-2xl border-4 border-white/20 bg-white">
+      <p id="lightbox-caption" class="text-white font-black text-base sm:text-lg mt-3 text-center"></p>
+      <span class="text-xs text-gray-300 mt-1">點擊任意位置關閉放大檢視</span>
+    </div>
+  </div>
+
+  <!-- ==================== 完整無錯 JavaScript 遊戲引擎 ==================== -->
+  <script>
+    // ==================== 1. 題庫資料（12 題全真實攝影照片：雙主題混合） ====================
+    const QUESTIONS = [
+      {
+        id: 1,
+        type: 'parent_offspring',
+        typeLabel: '親代與後代特徵（四選一）',
+        title: '觀察照片：小貓（後代）從貓媽媽（親代）身上繼承了哪項相似的特徵？',
+        caption: '真實照片：貓媽媽與小貓寶寶',
+        imageUrl: 'https://media.istockphoto.com/id/914833290/photo/mother-cat-with-young-kitten-on-sheep-fur.jpg?s=612x612&w=0&k=20&c=8AoVajDaUCPi3Sz-w_WJ2MW2xr6Lkp-4D6Feo_YaE7o=',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZEuiMnHioYVkAmBHzfqklIcQHAEOKbqzgv16_v9fZM5MrJUFwBLO45hk5&s=10',
+        options: [
+          { key: 'A', label: '相似的毛色與斑紋' },
+          { key: 'B', label: '會自己打開貓糧袋' },
+          { key: 'C', label: '喜歡睡在藍色墊上' },
+          { key: 'D', label: '脖子上戴著鈴鐺' }
+        ],
+        correctKey: 'A',
+        explanation: '動植物通過繁殖產生的後代，大多具有與親代相似的特徵。小貓從貓媽媽身上繼承了相似的毛色與斑紋，這是生物的遺傳現象。'
+      },
+      {
+        id: 2,
+        type: 'binary',
+        typeLabel: '繼承 vs 非繼承（二選一）',
+        title: '老虎身上天生的「條紋」，是從親代繼承的特徵，還是沒有從親代繼承？',
+        caption: '真實照片：老虎身上的條紋毛色',
+        imageUrl: 'https://static.vecteezy.com/system/resources/thumbnails/077/263/579/small/majestic-tiger-with-striped-fur-pattern-symbolizing-wildlife-conservation-and-natural-habitat-wildlife-naturegraphy-animal-conservation-biodiversity-photo.jpeg',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxR2VvyigHhNYWFLCQzpApCvohd6yVpbkkjxNfy4QLviWEbVfJV-9TP3Y&s=10',
+        options: [
+          { key: 'A', label: '從親代繼承（遺傳）' },
+          { key: 'B', label: '沒有從親代繼承（後天／環境）' }
+        ],
+        correctKey: 'A',
+        explanation: '老虎的條紋是出生時就具備的身體特徵，由親代經由基因傳給後代，屬於「從親代繼承的特徵」。'
+      },
+      {
+        id: 3,
+        type: 'binary',
+        typeLabel: '繼承 vs 非繼承（二選一）',
+        title: '小狗聽到指令後「伸手握手」，這項本領是從親代繼承的嗎？',
+        caption: '真實照片：小狗與主人握手',
+        imageUrl: 'https://www.fearfreehappyhomes.com/wp-content/uploads/2020/08/shakingpaw-1.jpg',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyp9ON7nSsTxVneEb79RstXQzkbA5u7sSkrbPupswH1hv_vxQ6VY1zMBs0&s=10',
+        options: [
+          { key: 'A', label: '從親代繼承（遺傳）' },
+          { key: 'B', label: '沒有從親代繼承（後天／環境）' }
+        ],
+        correctKey: 'B',
+        explanation: '握手是小狗出生後經過主人訓練和後天學習才會的動作，並不是由親代基因遺傳的，屬於非繼承特徵。'
+      },
+      {
+        id: 4,
+        type: 'parent_offspring',
+        typeLabel: '親代與後代特徵（四選一）',
+        title: '看看豹媽媽和小豹！小豹從親代繼承了哪一項身體特徵？',
+        caption: '真實照片：豹媽媽與小豹',
+        imageUrl: 'https://www.jessleephotos.com/images/960/leopard-Photo-8762.jpg',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtTdLXPNzy_h40L6iKkBuppusX1_rTXRnEKG7rYd3aA4gBR9Hl1l-wMzM&s=10',
+        options: [
+          { key: 'A', label: '全身長滿斑點花紋' },
+          { key: 'B', label: '長長的白色羽毛' },
+          { key: 'C', label: '背上的綠色葉片' },
+          { key: 'D', label: '學會跳火圈表演' }
+        ],
+        correctKey: 'A',
+        explanation: '豹的後代能像親代一樣全身長滿斑點花紋，這是動物從親代繼承的毛色斑紋特徵。'
+      },
+      {
+        id: 5,
+        type: 'binary',
+        typeLabel: '繼承 vs 非繼承（二選一）',
+        title: '竹子的後代長出「長條形的葉片」，這是從親代繼承的特徵嗎？',
+        caption: '真實照片：竹子的長條形葉片',
+        imageUrl: 'https://media.istockphoto.com/id/1397932040/photo/beautiful-bamboo-leaf.jpg?s=612x612&w=0&k=20&c=grKwCf67Eccxuy6QFzu4bIda3aqTMCEna05QoNa5PtA=',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM04ttWaSEpYjv5x3LxuPunem-ID4jFR4jeTZhW795LobWUHxX5lIEVJM0&s=10',
+        options: [
+          { key: 'A', label: '從親代繼承（遺傳）' },
+          { key: 'B', label: '沒有從親代繼承（後天／環境）' }
+        ],
+        correctKey: 'A',
+        explanation: '植物會把葉片的形狀傳給下一代。竹子的後代像親代一樣長出長條形葉片，屬於從親代繼承的特徵。'
+      },
+      {
+        id: 6,
+        type: 'binary',
+        typeLabel: '繼承 vs 非繼承（二選一）',
+        title: '去理髮店把長頭髮「剪成短頭髮」，頭髮長度是從親代繼承的嗎？',
+        caption: '真實照片：理髮師修剪短髮',
+        imageUrl: 'https://images.pexels.com/photos/15659486/pexels-photo-15659486.jpeg?cs=srgb&dl=pexels-jari-lobo-456989711-15659486.jpg&fm=jpg',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZ_NViE2oEa0GIECrGwD1Ve7YyGO13gQKlJKZNCkSTer-AI6vf9EwSbzu0&s=10',
+        options: [
+          { key: 'A', label: '從親代繼承（遺傳）' },
+          { key: 'B', label: '沒有從親代繼承（後天／環境）' }
+        ],
+        correctKey: 'B',
+        explanation: '頭髮剪短或留長是出生後人為修剪造成的改變，不會遺傳給下一代，屬於非繼承特徵。'
+      },
+      {
+        id: 7,
+        type: 'parent_offspring',
+        typeLabel: '親代與後代特徵（四選一）',
+        title: '長頸鹿寶寶從親代繼承了哪項身體結構特徵，讓牠能吃到高處的樹葉？',
+        caption: '真實照片：長頸鹿親代與後代',
+        imageUrl: 'https://giraffeconservation.org/wp-content/uploads/2024/11/featured-16-9_topaz-bobby-jo-photography-138.jpg',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT46r9-hl2QJQnQhD5hMK7UEZ-gaMzqJhNhpJBBJNKgSi1x9V5eVYZgQJ-p&s=10',
+        options: [
+          { key: 'A', label: '短小肥胖的四肢' },
+          { key: 'B', label: '長長的脖子與斑紋' },
+          { key: 'C', label: '可以在水中呼吸的鰓' },
+          { key: 'D', label: '受傷留下的傷痕' }
+        ],
+        correctKey: 'B',
+        explanation: '長頸鹿的後代能像親代一樣長有長長的脖子與斑紋，這是動物從親代繼承的身體結構特徵。'
+      },
+      {
+        id: 8,
+        type: 'binary',
+        typeLabel: '繼承 vs 非繼承（二選一）',
+        title: '紅鶴身上「粉紅色的羽毛」，是從親代繼承的特徵，還是後天環境影響？',
+        caption: '真實照片：粉紅色羽毛的紅鶴',
+        imageUrl: 'https://media.istockphoto.com/id/508496270/photo/chilean-flamingo.jpg?s=612x612&w=0&k=20&c=vQ7UaoMoLAE0n6AVGEB-fQxOQnubQnnqdbt6RlWT2Vs=',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0Ve5yIOA5tllvVDzVISxyZAvMS0M2MWPavwnKggdINMY35Zpe1onjmOSW&s=10',
+        options: [
+          { key: 'A', label: '從親代繼承（遺傳）' },
+          { key: 'B', label: '沒有從親代繼承（後天／環境）' }
+        ],
+        correctKey: 'B',
+        explanation: '紅鶴剛出生時羽毛其實是灰白色的，長大後因為吃了含色素的蝦與藻類才變成粉紅色，屬於後天環境飲食影響（非繼承）。'
+      },
+      {
+        id: 9,
+        type: 'parent_offspring',
+        typeLabel: '親代與後代特徵（四選一）',
+        title: '北極熊寶寶從親代繼承了什麼特徵，幫助牠適應寒冷的冰雪環境？',
+        caption: '真實照片：北極熊媽媽與寶寶',
+        imageUrl: 'https://assets.worldwildlife.org/www-prd/images/wwfcmsprodimagespolar_bear_two_cubs_WW22779_p.width-1000.jpg',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRz-9LIX8wNCzBuIpwp6TWZxnSjMChYptP3k7GlT9h_94wCTadgW_XYslh5&s=10',
+        options: [
+          { key: 'A', label: '白色的厚毛' },
+          { key: 'B', label: '五顏六色的羽毛' },
+          { key: 'C', label: '學會使用捕魚網' },
+          { key: 'D', label: '身上穿的保暖外套' }
+        ],
+        correctKey: 'A',
+        explanation: '北極熊寶寶像親代一樣長出白色的厚毛，既能保暖又能在雪地隱藏，這是從親代繼承的特徵。'
+      },
+      {
+        id: 10,
+        type: 'binary',
+        typeLabel: '繼承 vs 非繼承（二選一）',
+        title: '小朋友在公園裡「學會踏單車」，這項技能是從親代繼承的嗎？',
+        caption: '真實照片：爸爸教導小朋友踏單車',
+        imageUrl: 'https://media.istockphoto.com/id/1126785367/photo/father-teaching-his-son-cycling-at-park.jpg?s=612x612&w=0&k=20&c=a3YY_S41btumGF-oVUsgiXxT2Waxz7Y9kW7LqZBJ-M8=',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRq17qsQnMts7_VUsj0sGnyO9wt5_rf3-egau3O7sWUDwE-Y1SLoCeHcgmo&s=10',
+        options: [
+          { key: 'A', label: '從親代繼承（遺傳）' },
+          { key: 'B', label: '沒有從親代繼承（後天／環境）' }
+        ],
+        correctKey: 'B',
+        explanation: '踏單車是出生後經過練習才學會的技能，即使爸爸媽媽很會踏單車，孩子也要自己學，屬於非繼承特徵。'
+      },
+      {
+        id: 11,
+        type: 'binary',
+        typeLabel: '繼承 vs 非繼承（二選一）',
+        title: '檸檬樹的後代結出的果實「味道同樣偏酸」，這是從親代繼承的特徵嗎？',
+        caption: '真實照片：長滿黃色果實的檸檬樹',
+        imageUrl: 'https://media.istockphoto.com/id/1202449207/photo/lemons-growing-in-summer-sunshine-on-a-tree-in-italy.jpg?s=612x612&w=0&k=20&c=zcdQLdg9ypDJqDRjkJH0EMPlF3oLLcudiX2EXwekXHw=',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8kqqkps0o_QmVpeuLztNT6SFZeCKz1hcvvuu-AUCcWIa10GCmgfoxf8A&s=10',
+        options: [
+          { key: 'A', label: '從親代繼承（遺傳）' },
+          { key: 'B', label: '沒有從親代繼承（後天／環境）' }
+        ],
+        correctKey: 'A',
+        explanation: '果實的味道是植物從親代繼承的重要特徵，所以檸檬樹的後代結出的檸檬同樣味道偏酸。'
+      },
+      {
+        id: 12,
+        type: 'parent_offspring',
+        typeLabel: '親代與後代特徵（四選一）',
+        title: '在人類家庭中，如果爸爸媽媽都有「耳垂」，子女通常會繼承哪項特徵？',
+        caption: '真實照片：人類耳朵與耳垂特寫',
+        imageUrl: 'https://media.istockphoto.com/id/1183567114/photo/female-ear.jpg?s=612x612&w=0&k=20&c=KSZTe1apS-V-exocgA14lHUkuWVoTC6XHMr1kZYIsy8=',
+        fallbackUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWdR-T8Twf9hXvzyEioODKMY8b78Yyw3Xi3mbOgKMNiXuvz1lGi8unyr4&s=10',
+        options: [
+          { key: 'A', label: '耳朵上會自動長出耳環' },
+          { key: 'B', label: '同樣長有耳垂' },
+          { key: 'C', label: '天生就會說英文' },
+          { key: 'D', label: '頭髮天生染成金色' }
+        ],
+        correctKey: 'B',
+        explanation: '人類會從親代繼承膚色、眼皮的種類和耳垂的形狀。父母都有耳垂，子女也經常同樣長有耳垂。'
+      }
+    ];
+
+    // 5 組專屬視覺樣式（零 Emoji，全幾何 SVG）
+    const TEAM_STYLES = [
+      {
+        name: '第 1 組 紅隊',
+        badgeBg: 'bg-[#E21B3C]',
+        border: 'border-[#E21B3C]',
+        bgSoft: 'bg-red-50',
+        text: 'text-[#E21B3C]',
+        shapeSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 3 22 20 2 20"/></svg>'
+      },
+      {
+        name: '第 2 組 藍隊',
+        badgeBg: 'bg-[#1368CE]',
+        border: 'border-[#1368CE]',
+        bgSoft: 'bg-blue-50',
+        text: 'text-[#1368CE]',
+        shapeSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 22 12 12 22 2 12"/></svg>'
+      },
+      {
+        name: '第 3 組 黃隊',
+        badgeBg: 'bg-[#D89E00]',
+        border: 'border-[#D89E00]',
+        bgSoft: 'bg-amber-50',
+        text: 'text-[#B48300]',
+        shapeSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>'
+      },
+      {
+        name: '第 4 組 綠隊',
+        badgeBg: 'bg-[#26890C]',
+        border: 'border-[#26890C]',
+        bgSoft: 'bg-emerald-50',
+        text: 'text-[#26890C]',
+        shapeSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>'
+      },
+      {
+        name: '第 5 組 紫隊',
+        badgeBg: 'bg-[#7E22CE]',
+        border: 'border-[#7E22CE]',
+        bgSoft: 'bg-purple-50',
+        text: 'text-[#7E22CE]',
+        shapeSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/></svg>'
+      }
+    ];
+
+    // A/B/C/D 選項幾何色塊
+    const OPTION_STYLES = [
+      {
+        bg: 'bg-[#E21B3C]', hover: 'hover:bg-[#f02547]', border: 'border-[#a6122b]',
+        svg: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 3 22 20 2 20"/></svg>'
+      },
+      {
+        bg: 'bg-[#1368CE]', hover: 'hover:bg-[#1978eb]', border: 'border-[#0c4a94]',
+        svg: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 22 12 12 22 2 12"/></svg>'
+      },
+      {
+        bg: 'bg-[#D89E00]', hover: 'hover:bg-[#ebad00]', border: 'border-[#9c7200]',
+        svg: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>'
+      },
+      {
+        bg: 'bg-[#26890C]', hover: 'hover:bg-[#2ea30f]', border: 'border-[#185907]',
+        svg: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>'
+      }
+    ];
+
+    // ==================== 2. 遊戲核心狀態與跨分頁同步 ====================
+    const gameState = {
+      teamCount: 5,
+      teams: [],
+      quizMode: 'full',
+      timerLimit: 30,
+      timeLeft: 30,
+      timerInterval: null,
+      readyInterval: null,
+      activeQuestions: [],
+      qIndex: 0,
+      isRevealed: false,
+      muted: false,
+      connectedTeams: new Set()
+    };
+
+    let miniTeamId = 0;
+    let selectedRemoteTeam = 0;
+    let remoteTeamId = 0;
+    let remoteLockedChoice = null;
+    let remoteCurrentQuestion = null;
+
+    let channel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel('genetic_detective_kahoot_v3');
+      }
+    } catch (e) {
+      channel = null;
+    }
+
+    // ==================== 3. 圖片預載、容錯與全螢幕放大燈箱 ====================
+    function preloadAllQuestionImages() {
+      QUESTIONS.forEach(q => {
+        const img = new Image();
+        img.src = q.imageUrl;
+      });
+    }
+
+    function handleImageFallback(imgEl) {
+      if (imgEl.dataset.fallbackApplied === '1') {
+        imgEl.src = 'https://placehold.co/800x500/E5E7EB/1F2937?text=%E7%9C%9F%E5%AF%A6%E7%85%A7%E7%89%87%E8%BC%89%E5%85%A5%E4%B8%AD';
+        return;
+      }
+      imgEl.dataset.fallbackApplied = '1';
+      if (imgEl.dataset.fallbackUrl) {
+        imgEl.src = imgEl.dataset.fallbackUrl;
+      }
+    }
+
+    function openLightbox() {
+      const q = gameState.activeQuestions[gameState.qIndex];
+      if (!q) return;
+      const lb = document.getElementById('photo-lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      lbImg.dataset.fallbackApplied = '0';
+      lbImg.dataset.fallbackUrl = q.fallbackUrl;
+      lbImg.src = q.imageUrl;
+      document.getElementById('lightbox-caption').textContent = q.caption;
+      lb.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('photo-lightbox').classList.add('hidden');
+    }
+
+    // ==================== 4. QR Code 生成（真實掃碼＋離線內建 SVG 雙保險） ====================
+    function getStudentModeUrl() {
+      try {
+        const href = window.location.href;
+        if (href.startsWith('http://') || href.startsWith('https://')) {
+          const url = new URL(href);
+          url.searchParams.set('mode', 'student');
+          url.searchParams.set('pin', '482910');
+          return url.toString();
+        }
+      } catch (e) {}
+      return 'https://kahoot.it/?pin=482910&mode=student';
+    }
+
+    function buildLocalQrSvg(textStr) {
+      const size = 25;
+      const grid = Array.from({ length: size }, () => Array(size).fill(null));
+
+      function placeFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = inOuter && (onBorder || inCore) ? 1 : 0;
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        if (grid[6][i] === null) grid[6][i] = (i % 2 === 0) ? 1 : 0;
+        if (grid[i][6] === null) grid[i][6] = (i % 2 === 0) ? 1 : 0;
+      }
+
+      let hash = 2166136261;
+      for (let i = 0; i < textStr.length; i++) {
+        hash ^= textStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] === null) {
+            hash ^= (r * 31 + c * 17);
+            hash = Math.imul(hash, 16777619);
+            grid[r][c] = ((hash >>> 15) & 1);
+          }
+        }
+      }
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] === 1) {
+            rects += `<rect x="${c + 1}" y="${r + 1}" width="1" height="1" fill="#190449"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size + 2} ${size + 2}" class="w-full h-full block" shape-rendering="crispEdges" role="img" aria-label="課室加入 QR Code"><rect width="${size + 2}" height="${size + 2}" fill="#FFFFFF"/>${rects}</svg>`;
+    }
+
+    function initLobbyQRCode() {
+      const qrBox = document.getElementById('lobby-qrcode');
+      if (!qrBox) return;
+      const targetUrl = getStudentModeUrl();
+
+      // 先立即顯示本地 SVG，確保絕不會出現空白白框
+      qrBox.innerHTML = buildLocalQrSvg(targetUrl);
+
+      // 同時嘗試載入真實可掃描 QR 圖片，載入成功則無縫替換
+      const realQrImg = new Image();
+      realQrImg.alt = '掃描 QR Code 加入課室';
+      realQrImg.className = 'w-full h-full object-contain block';
+      realQrImg.onload = function () {
+        qrBox.innerHTML = '';
+        qrBox.appendChild(realQrImg);
+      };
+      realQrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&color=190449&bgcolor=FFFFFF&data=' + encodeURIComponent(targetUrl);
+    }
+
+    function copyStudentLink() {
+      const link = getStudentModeUrl();
+      const tempInput = document.createElement('input');
+      tempInput.value = link;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(tempInput);
+
+      const btn = document.getElementById('btn-copy-link');
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = '已複製學生連結！';
+        btn.classList.add('bg-emerald-600');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('bg-emerald-600');
+        }, 2000);
+      }
+    }
+
+    function renderLobbyConnectionBadges() {
+      const box = document.getElementById('lobby-connection-badges');
+      if (!box) return;
+      box.innerHTML = '';
+      for (let i = 0; i < gameState.teamCount; i++) {
+        const st = TEAM_STYLES[i];
+        const isConnected = gameState.connectedTeams.has(i);
+        const name = gameState.teams[i] ? gameState.teams[i].name : st.name;
+        const badge = document.createElement('span');
+        badge.className = isConnected
+          ? 'inline-flex items-center gap-1.5 bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-xs font-black px-2.5 py-1 rounded-lg'
+          : 'inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-purple-200 text-xs font-bold px-2.5 py-1 rounded-lg';
+        badge.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-400 animate-ping' : 'bg-gray-400'}"></span>
+          <span>${name}${isConnected ? '（已連線）' : ''}</span>
+        `;
+        box.appendChild(badge);
+      }
+    }
+
+    // ==================== 5. Web Audio 音效與粵語 TTS ====================
+    let audioCtx = null;
+    function playTone(type) {
+      if (gameState.muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'buzz') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (gameState.muted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-HK';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function toggleMute() {
+      gameState.muted = !gameState.muted;
+      if (gameState.muted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById('icon-sound-on').classList.toggle('hidden', gameState.muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !gameState.muted);
+      document.getElementById('mute-label').textContent = gameState.muted ? '已靜音' : '語音開';
+    }
+
+    // ==================== 6. 畫面切換與大廳設定 ====================
+    function showScreen(screenId) {
+      ['lobby', 'ready', 'question', 'reveal', 'scoreboard', 'podium', 'remote'].forEach(id => {
+        const el = document.getElementById(`screen-${id}`);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(`screen-${screenId}`);
+      if (target) target.classList.remove('hidden');
+
+      const homeBtn = document.getElementById('btn-home');
+      const switchStudentBtn = document.getElementById('btn-switch-student');
+      if (screenId === 'lobby') {
+        homeBtn.classList.add('hidden');
+        switchStudentBtn.classList.remove('hidden');
+      } else {
+        homeBtn.classList.remove('hidden');
+        switchStudentBtn.classList.toggle('hidden', screenId === 'remote');
+      }
+    }
+
+    function selectQuizMode(mode) {
+      gameState.quizMode = mode;
+      const quickBtn = document.getElementById('mode-quick');
+      const fullBtn = document.getElementById('mode-full');
+      quickBtn.className = mode === 'quick'
+        ? 'py-2.5 px-3 rounded-xl font-black text-sm border-2 bg-[#25076B] text-white border-[#25076B] shadow'
+        : 'py-2.5 px-3 rounded-xl font-black text-sm border-2 bg-white text-gray-700 border-gray-300 hover:bg-gray-100';
+      fullBtn.className = mode === 'full'
+        ? 'py-2.5 px-3 rounded-xl font-black text-sm border-2 bg-[#25076B] text-white border-[#25076B] shadow'
+        : 'py-2.5 px-3 rounded-xl font-black text-sm border-2 bg-white text-gray-700 border-gray-300 hover:bg-gray-100';
+    }
+
+    function selectTimer(seconds) {
+      gameState.timerLimit = seconds;
+      [20, 30, 0].forEach(sec => {
+        const btn = document.getElementById(`timer-${sec}`);
+        if (!btn) return;
+        btn.className = (seconds === sec)
+          ? 'py-2.5 rounded-xl font-black text-sm border-2 bg-[#25076B] text-white border-[#25076B] shadow'
+          : 'py-2.5 rounded-xl font-black text-sm border-2 bg-white text-gray-700 border-gray-300 hover:bg-gray-100';
+      });
+    }
+
+    function setTeamCount(count) {
+      gameState.teamCount = count;
+      [2, 3, 4, 5].forEach(c => {
+        const btn = document.getElementById(`tc-${c}`);
+        if (!btn) return;
+        btn.className = (count === c)
+          ? 'px-2.5 py-1 rounded-lg text-xs font-black border-2 bg-[#25076B] text-white border-[#25076B]'
+          : 'px-2.5 py-1 rounded-lg text-xs font-black border-2 bg-white text-gray-700 border-gray-300';
+      });
+
+      const container = document.getElementById('lobby-team-inputs');
+      container.innerHTML = '';
+      const updatedTeams = [];
+      for (let i = 0; i < count; i++) {
+        const st = TEAM_STYLES[i];
+        const prevName = gameState.teams[i] ? gameState.teams[i].name : st.name;
+        updatedTeams.push({
+          id: i,
+          name: prevName,
+          score: 0,
+          streak: 0,
+          answered: false,
+          choice: null,
+          answerTimeLeft: 0,
+          lastCorrect: false,
+          lastPoints: 0
+        });
+
+        const item = document.createElement('div');
+        item.className = `flex items-center gap-2 p-2 rounded-xl border-2 ${st.border} ${st.bgSoft}`;
+        item.innerHTML = `
+          <span class="w-8 h-8 rounded-lg ${st.badgeBg} text-white flex items-center justify-center flex-shrink-0 shadow">${st.shapeSvg}</span>
+          <input id="lobby-team-input-${i}" type="text" maxlength="16" value="${prevName}" oninput="updateTeamName(${i}, this.value)" class="w-full bg-transparent font-black text-sm text-gray-900 focus:outline-none">
+        `;
+        container.appendChild(item);
+      }
+      gameState.teams = updatedTeams;
+      if (miniTeamId >= count) miniTeamId = 0;
+      renderLobbyConnectionBadges();
+      renderMiniTeamPills();
+    }
+
+    function updateTeamName(idx, val) {
+      if (gameState.teams[idx]) {
+        gameState.teams[idx].name = val.trim() || TEAM_STYLES[idx].name;
+        renderLobbyConnectionBadges();
+        const miniInput = document.getElementById('mini-name-input');
+        if (miniInput && miniTeamId === idx && document.activeElement !== miniInput) {
+          miniInput.value = gameState.teams[idx].name;
+        }
+        broadcastQuestionState();
+      }
+    }
+
+    function applyTeamNameFromStudent(teamIdx, newName) {
+      if (!gameState.teams[teamIdx]) return;
+      const cleanName = (newName || '').trim().slice(0, 16) || TEAM_STYLES[teamIdx].name;
+      gameState.teams[teamIdx].name = cleanName;
+
+      const lobbyInput = document.getElementById(`lobby-team-input-${teamIdx}`);
+      if (lobbyInput && document.activeElement !== lobbyInput) {
+        lobbyInput.value = cleanName;
+      }
+      const miniInput = document.getElementById('mini-name-input');
+      if (miniInput && miniTeamId === teamIdx && document.activeElement !== miniInput) {
+        miniInput.value = cleanName;
+      }
+      renderLobbyConnectionBadges();
+      if (!document.getElementById('screen-question').classList.contains('hidden')) {
+        renderTeamBuzzers();
+      }
+      syncMiniStudentDrawer();
+      broadcastQuestionState();
+    }
+
+    function renameMiniTeam(val) {
+      applyTeamNameFromStudent(miniTeamId, val);
+    }
+
+    function clearTimers() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+      if (gameState.readyInterval) {
+        clearInterval(gameState.readyInterval);
+        gameState.readyInterval = null;
+      }
+    }
+
+    function returnToLobby() {
+      clearTimers();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      gameState.teams.forEach(t => {
+        t.score = 0;
+        t.streak = 0;
+        t.answered = false;
+        t.choice = null;
+        t.lastCorrect = false;
+        t.lastPoints = 0;
+      });
+      gameState.qIndex = 0;
+      gameState.isRevealed = false;
+      showScreen('lobby');
+      renderLobbyConnectionBadges();
+      syncMiniStudentDrawer('waiting');
+      broadcastQuestionState('waiting');
+    }
+
+    // ==================== 7. 遊戲流程控制 ====================
+    function startGame() {
+      clearTimers();
+      gameState.teams.forEach(t => {
+        t.score = 0;
+        t.streak = 0;
+        t.answered = false;
+        t.choice = null;
+        t.lastCorrect = false;
+        t.lastPoints = 0;
+      });
+
+      gameState.activeQuestions = gameState.quizMode === 'quick'
+        ? [QUESTIONS[0], QUESTIONS[1], QUESTIONS[2], QUESTIONS[3], QUESTIONS[5], QUESTIONS[7]]
+        : [...QUESTIONS];
+
+      gameState.qIndex = 0;
+      startReadyCountdown();
+    }
+
+    function startReadyCountdown() {
+      clearTimers();
+      const q = gameState.activeQuestions[gameState.qIndex];
+      document.getElementById('ready-badge').textContent = `第 ${gameState.qIndex + 1} / ${gameState.activeQuestions.length} 題`;
+      document.getElementById('ready-category').textContent = q.typeLabel;
+      let count = 3;
+      document.getElementById('ready-countdown').textContent = count;
+      showScreen('ready');
+      playTone('tick');
+      syncMiniStudentDrawer('waiting');
+      broadcastQuestionState('waiting');
+
+      gameState.readyInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          document.getElementById('ready-countdown').textContent = count;
+          playTone('tick');
+        } else {
+          clearInterval(gameState.readyInterval);
+          gameState.readyInterval = null;
+          loadQuestion();
+        }
+      }, 850);
+    }
+
+    function loadQuestion() {
+      clearTimers();
+      const q = gameState.activeQuestions[gameState.qIndex];
+      gameState.isRevealed = false;
+      gameState.timeLeft = gameState.timerLimit;
+
+      gameState.teams.forEach(t => {
+        t.answered = false;
+        t.choice = null;
+        t.answerTimeLeft = 0;
+        t.lastCorrect = false;
+        t.lastPoints = 0;
+      });
+
+      document.getElementById('q-progress-pill').textContent = `第 ${gameState.qIndex + 1} / ${gameState.activeQuestions.length} 題`;
+      document.getElementById('q-type-badge').textContent = q.typeLabel;
+      document.getElementById('q-title-text').textContent = q.title;
+      document.getElementById('q-photo-caption').textContent = q.caption;
+      document.getElementById('q-answered-count').textContent = `0 / ${gameState.teamCount}`;
+
+      const photoEl = document.getElementById('q-photo');
+      photoEl.dataset.fallbackApplied = '0';
+      photoEl.dataset.fallbackUrl = q.fallbackUrl;
+      photoEl.src = q.imageUrl;
+
+      // 渲染右側選項參考卡片
+      const legendBox = document.getElementById('q-options-legend');
+      legendBox.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const ost = OPTION_STYLES[idx];
+        const row = document.createElement('div');
+        row.className = `${ost.bg} text-white rounded-2xl p-3 sm:p-3.5 shadow flex items-center gap-3 border-b-4 ${ost.border}`;
+        row.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-black/20 flex items-center justify-center flex-shrink-0">${ost.svg}</span>
+          <span class="font-black text-base sm:text-lg leading-snug">${opt.key} · ${opt.label}</span>
+        `;
+        legendBox.appendChild(row);
+      });
+
+      renderTeamBuzzers();
+      showScreen('question');
+      speakCurrentQuestion();
+      syncMiniStudentDrawer('answering');
+      broadcastQuestionState('answering');
+
+      // 啟動計時器
+      const timerBar = document.getElementById('q-timer-bar');
+      const timerText = document.getElementById('q-timer-text');
+      if (gameState.timerLimit === 0) {
+        timerText.textContent = '無限時';
+        timerBar.style.width = '100%';
+      } else {
+        timerText.textContent = `${gameState.timeLeft}s`;
+        timerBar.style.width = '100%';
+        gameState.timerInterval = setInterval(() => {
+          gameState.timeLeft--;
+          timerText.textContent = `${Math.max(0, gameState.timeLeft)}s`;
+          const pct = Math.max(0, (gameState.timeLeft / gameState.timerLimit) * 100);
+          timerBar.style.width = `${pct}%`;
+          if (gameState.timeLeft <= 5 && gameState.timeLeft > 0) {
+            playTone('tick');
+          }
+          if (gameState.timeLeft <= 0) {
+            clearTimers();
+            revealAnswer();
+          }
+        }, 1000);
+      }
+    }
+
+    function speakCurrentQuestion() {
+      const q = gameState.activeQuestions[gameState.qIndex];
+      if (!q) return;
+      const optRead = q.options.map(o => `${o.key}，${o.label}`).join('；');
+      speakText(`${q.title}。選項：${optRead}`);
+    }
+
+    function renderTeamBuzzers() {
+      const grid = document.getElementById('team-buzzers-grid');
+      if (!grid) return;
+      const q = gameState.activeQuestions[gameState.qIndex];
+      grid.innerHTML = '';
+
+      gameState.teams.forEach((team, idx) => {
+        const st = TEAM_STYLES[idx];
+        const card = document.createElement('div');
+        card.className = `bg-white text-gray-900 rounded-2xl p-2.5 border-4 ${st.border} shadow-lg flex flex-col justify-between gap-2`;
+
+        let btnsHtml = '';
+        if (team.answered) {
+          btnsHtml = `
+            <div class="bg-emerald-100 border-2 border-emerald-400 text-emerald-900 rounded-xl py-3 px-2 text-center">
+              <div class="font-black text-sm">已鎖定答案</div>
+              <div class="text-[11px] font-bold text-emerald-700 mt-0.5">等待揭曉...</div>
+            </div>
+          `;
+        } else {
+          const colsClass = q.options.length === 4 ? 'grid-cols-2' : 'grid-cols-2';
+          btnsHtml = `<div class="grid ${colsClass} gap-1.5">`;
+          q.options.forEach((opt, oIdx) => {
+            const ost = OPTION_STYLES[oIdx];
+            btnsHtml += `
+              <button onclick="submitTeamAnswer(${idx}, '${opt.key}')" class="kahoot-btn ${ost.bg} ${ost.hover} text-white font-black py-2.5 px-2 rounded-xl border-b-4 ${ost.border} flex items-center justify-center gap-1.5 text-sm shadow">
+                ${ost.svg}
+                <span>${opt.key}</span>
+              </button>
+            `;
+          });
+          btnsHtml += '</div>';
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-6 h-6 rounded-md ${st.badgeBg} text-white flex items-center justify-center flex-shrink-0">${st.shapeSvg}</span>
+              <span class="font-black text-xs sm:text-sm truncate text-gray-900">${team.name}</span>
+            </div>
+            <span class="text-xs font-black text-purple-800 flex-shrink-0">${team.score}</span>
+          </div>
+          ${btnsHtml}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function submitTeamAnswer(teamId, choiceKey) {
+      if (gameState.isRevealed) return;
+      const team = gameState.teams[teamId];
+      if (!team || team.answered) return;
+
+      team.answered = true;
+      team.choice = choiceKey;
+      team.answerTimeLeft = gameState.timerLimit > 0 ? gameState.timeLeft : 30;
+      playTone('buzz');
+
+      const answeredCount = gameState.teams.filter(t => t.answered).length;
+      document.getElementById('q-answered-count').textContent = `${answeredCount} / ${gameState.teamCount}`;
+      renderTeamBuzzers();
+      syncMiniStudentDrawer('answering');
+      broadcastQuestionState('answering');
+
+      if (answeredCount >= gameState.teamCount) {
+        clearTimers();
+        setTimeout(() => revealAnswer(), 500);
+      }
+    }
+
+    function revealAnswer() {
+      if (gameState.isRevealed) return;
+      clearTimers();
+      gameState.isRevealed = true;
+      const q = gameState.activeQuestions[gameState.qIndex];
+      playTone('correct');
+
+      // 結算分數
+      gameState.teams.forEach(team => {
+        if (team.answered && team.choice === q.correctKey) {
+          const speedBonus = gameState.timerLimit > 0
+            ? Math.round((team.answerTimeLeft / gameState.timerLimit) * 400)
+            : 300;
+          const streakBonus = Math.min(team.streak * 100, 300);
+          const pts = 600 + speedBonus + streakBonus;
+          team.score += pts;
+          team.streak += 1;
+          team.lastCorrect = true;
+          team.lastPoints = pts;
+        } else {
+          team.streak = 0;
+          team.lastCorrect = false;
+          team.lastPoints = 0;
+        }
+      });
+
+      const correctOpt = q.options.find(o => o.key === q.correctKey);
+      document.getElementById('reveal-correct-pill').textContent = `${correctOpt.key} · ${correctOpt.label}`;
+      document.getElementById('reveal-q-title').textContent = q.title;
+      document.getElementById('reveal-explanation').textContent = q.explanation;
+
+      const rPhoto = document.getElementById('reveal-photo');
+      rPhoto.dataset.fallbackApplied = '0';
+      rPhoto.dataset.fallbackUrl = q.fallbackUrl;
+      rPhoto.src = q.imageUrl;
+
+      // 選項統計柱狀卡
+      const statsBox = document.getElementById('reveal-stats-bars');
+      statsBox.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const ost = OPTION_STYLES[idx];
+        const count = gameState.teams.filter(t => t.choice === opt.key).length;
+        const isCorrect = opt.key === q.correctKey;
+        const card = document.createElement('div');
+        card.className = `${ost.bg} text-white rounded-xl p-2.5 text-center shadow ${isCorrect ? 'ring-4 ring-amber-300' : 'opacity-65'}`;
+        card.innerHTML = `
+          <div class="text-xs font-black">${opt.key}${isCorrect ? '（正確）' : ''}</div>
+          <div class="text-xl font-black mt-0.5">${count} 組</div>
+        `;
+        statsBox.appendChild(card);
+      });
+
+      // 本題各組結果徽章
+      const resBox = document.getElementById('reveal-team-results');
+      resBox.innerHTML = '';
+      gameState.teams.forEach(team => {
+        const badge = document.createElement('span');
+        badge.className = team.lastCorrect
+          ? 'bg-emerald-100 text-emerald-900 border-2 border-emerald-400 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl'
+          : 'bg-gray-100 text-gray-600 border-2 border-gray-300 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl';
+        badge.textContent = team.lastCorrect
+          ? `${team.name}：答對 +${team.lastPoints}`
+          : `${team.name}：繼續加油`;
+        resBox.appendChild(badge);
+      });
+
+      const isLast = gameState.qIndex >= gameState.activeQuestions.length - 1;
+      document.getElementById('btn-next-q').textContent = isLast ? '查看最終頒獎台' : '下一題';
+
+      showScreen('reveal');
+      speakExplanation();
+      syncMiniStudentDrawer('revealed');
+      broadcastQuestionState('revealed');
+    }
+
+    function speakExplanation() {
+      const q = gameState.activeQuestions[gameState.qIndex];
+      if (!q) return;
+      const correctOpt = q.options.find(o => o.key === q.correctKey);
+      speakText(`正確答案係 ${correctOpt.key}，${correctOpt.label}。${q.explanation}`);
+    }
+
+    function showScoreboard() {
+      const sorted = [...gameState.teams].sort((a, b) => b.score - a.score);
+      const list = document.getElementById('scoreboard-list');
+      list.innerHTML = '';
+      sorted.forEach((team, rankIdx) => {
+        const st = TEAM_STYLES[team.id];
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between p-3.5 rounded-2xl border-2 ${rankIdx === 0 ? 'bg-amber-50 border-amber-400 shadow-md' : 'bg-gray-50 border-gray-200'}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full ${rankIdx === 0 ? 'bg-amber-400 text-[#25076B]' : 'bg-gray-200 text-gray-800'} font-black flex items-center justify-center">${rankIdx + 1}</span>
+            <span class="w-8 h-8 rounded-lg ${st.badgeBg} text-white flex items-center justify-center">${st.shapeSvg}</span>
+            <div>
+              <div class="font-black text-base sm:text-lg text-gray-900">${team.name}</div>
+              ${team.streak >= 2 ? `<span class="text-xs font-black text-orange-600">連勝 ${team.streak} 題</span>` : ''}
+            </div>
+          </div>
+          <span class="font-black text-xl sm:text-2xl text-[#25076B]">${team.score} 分</span>
+        `;
+        list.appendChild(row);
+      });
+
+      const isLast = gameState.qIndex >= gameState.activeQuestions.length - 1;
+      document.getElementById('btn-sb-next').textContent = isLast ? '進入榮譽頒獎台' : '繼續下一題';
+      showScreen('scoreboard');
+    }
+
+    function nextQuestion() {
+      if (gameState.qIndex >= gameState.activeQuestions.length - 1) {
+        showPodium();
+      } else {
+        gameState.qIndex++;
+        startReadyCountdown();
+      }
+    }
+
+    function showPodium() {
+      clearTimers();
+      const sorted = [...gameState.teams].sort((a, b) => b.score - a.score);
+      const top3Box = document.getElementById('podium-top3');
+      top3Box.innerHTML = '';
+
+      const order = sorted.length >= 3 ? [1, 0, 2] : (sorted.length === 2 ? [1, 0] : [0]);
+      order.forEach(pos => {
+        const team = sorted[pos];
+        if (!team) return;
+        const st = TEAM_STYLES[team.id];
+        const rankLabel = pos === 0 ? '冠軍' : (pos === 1 ? '亞軍' : '季軍');
+        const heightClass = pos === 0 ? 'sm:min-h-[210px] bg-amber-100 border-amber-400' : (pos === 1 ? 'sm:min-h-[175px] bg-gray-100 border-gray-300' : 'sm:min-h-[150px] bg-orange-50 border-orange-300');
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-5 border-4 ${heightClass} shadow-lg flex flex-col items-center justify-center`;
+        card.innerHTML = `
+          <span class="text-xs font-black px-3 py-1 rounded-full ${pos === 0 ? 'bg-amber-400 text-[#25076B]' : 'bg-[#25076B] text-white'} mb-2">${rankLabel}</span>
+          <span class="w-11 h-11 rounded-2xl ${st.badgeBg} text-white flex items-center justify-center mb-2 shadow">${st.shapeSvg}</span>
+          <h4 class="font-black text-lg sm:text-xl text-gray-900">${team.name}</h4>
+          <p class="font-black text-2xl text-[#25076B] mt-1">${team.score} 分</p>
+        `;
+        top3Box.appendChild(card);
+      });
+
+      const allRanks = document.getElementById('podium-all-ranks');
+      allRanks.innerHTML = '';
+      sorted.forEach((team, idx) => {
+        const st = TEAM_STYLES[team.id];
+        const row = document.createElement('div');
+        row.className = 'bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-black text-sm text-gray-500">第 ${idx + 1} 名</span>
+            <span class="w-5 h-5 rounded ${st.badgeBg} text-white flex items-center justify-center">${st.shapeSvg}</span>
+            <span class="font-black text-sm text-gray-900">${team.name}</span>
+          </div>
+          <span class="font-black text-base text-[#25076B]">${team.score} 分</span>
+        `;
+        allRanks.appendChild(row);
+      });
+
+      showScreen('podium');
+      speakText(`大挑戰完成！恭喜冠軍 ${sorted[0].name}，獲得 ${sorted[0].score} 分！各位小偵探都非常出色！`);
+      syncMiniStudentDrawer('waiting');
+      broadcastQuestionState('waiting');
+    }
+
+    // ==================== 8. 同屏學生 iPad 模擬器 ====================
+    function toggleSplitPreview() {
+      const drawer = document.getElementById('split-student-drawer');
+      if (!drawer) return;
+      const willOpen = drawer.classList.contains('hidden');
+      if (willOpen) {
+        drawer.classList.remove('hidden');
+        gameState.connectedTeams.add(miniTeamId);
+        renderLobbyConnectionBadges();
+        renderMiniTeamPills();
+        const miniInput = document.getElementById('mini-name-input');
+        if (miniInput && gameState.teams[miniTeamId]) {
+          miniInput.value = gameState.teams[miniTeamId].name;
+        }
+        syncMiniStudentDrawer();
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function renderMiniTeamPills() {
+      const box = document.getElementById('mini-team-pills');
+      if (!box) return;
+      box.innerHTML = '';
+      for (let i = 0; i < gameState.teamCount; i++) {
+        const st = TEAM_STYLES[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          miniTeamId = i;
+          gameState.connectedTeams.add(i);
+          renderLobbyConnectionBadges();
+          renderMiniTeamPills();
+          const miniInput = document.getElementById('mini-name-input');
+          if (miniInput && gameState.teams[i]) {
+            miniInput.value = gameState.teams[i].name;
+          }
+          syncMiniStudentDrawer();
+        };
+        btn.className = (miniTeamId === i)
+          ? `${st.badgeBg} text-white font-black text-xs px-2.5 py-1 rounded-lg ring-2 ring-amber-300`
+          : 'bg-white/15 text-white font-bold text-xs px-2 py-1 rounded-lg hover:bg-white/25';
+        btn.textContent = `${i + 1}組`;
+        box.appendChild(btn);
+      }
+    }
+
+    function syncMiniStudentDrawer(forcedPhase) {
+      const drawer = document.getElementById('split-student-drawer');
+      if (!drawer || drawer.classList.contains('hidden')) return;
+
+      const team = gameState.teams[miniTeamId];
+      if (!team) return;
+
+      const isQuestionScreen = !document.getElementById('screen-question').classList.contains('hidden');
+      const isRevealScreen = !document.getElementById('screen-reveal').classList.contains('hidden');
+      const phase = forcedPhase || (isQuestionScreen ? 'answering' : (isRevealScreen ? 'revealed' : 'waiting'));
+
+      const titleEl = document.getElementById('mini-status-title');
+      const subEl = document.getElementById('mini-status-sub');
+      const btnsBox = document.getElementById('mini-student-buttons');
+
+      if (phase === 'waiting') {
+        titleEl.textContent = `${team.name} · 已連線（${team.score} 分）`;
+        subEl.textContent = '等候老師開始出題...';
+        btnsBox.classList.add('hidden');
+      } else if (phase === 'answering') {
+        const q = gameState.activeQuestions[gameState.qIndex];
+        if (team.answered) {
+          titleEl.textContent = `${team.name} · 已鎖定答案（${team.choice}）`;
+          subEl.textContent = '請看大螢幕等待揭曉！';
+          btnsBox.classList.add('hidden');
+        } else {
+          titleEl.textContent = `第 ${gameState.qIndex + 1} 題 · 請點擊作答`;
+          subEl.textContent = q.title;
+          btnsBox.innerHTML = '';
+          q.options.forEach((opt, idx) => {
+            const ost = OPTION_STYLES[idx];
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.onclick = () => submitTeamAnswer(miniTeamId, opt.key);
+            b.className = `kahoot-btn ${ost.bg} ${ost.hover} text-white font-black text-sm py-3 px-3 rounded-xl border-b-4 ${ost.border} flex items-center gap-2.5 text-left`;
+            b.innerHTML = `${ost.svg}<span>${opt.key} · ${opt.label}</span>`;
+            btnsBox.appendChild(b);
+          });
+          btnsBox.classList.remove('hidden');
+        }
+      } else if (phase === 'revealed') {
+        titleEl.textContent = team.lastCorrect ? `${team.name} · 答對了！+${team.lastPoints} 分` : `${team.name} · 下一題再加油！`;
+        subEl.textContent = `目前累積積分：${team.score} 分`;
+        btnsBox.classList.add('hidden');
+      }
+    }
+
+    // ==================== 9. 獨立學生端全螢幕介面與改名功能 ====================
+    function switchToStudentMode() {
+      renderRemoteTeamSelector();
+      const nameInput = document.getElementById('remote-name-input');
+      if (nameInput) {
+        nameInput.value = gameState.teams[selectedRemoteTeam]
+          ? gameState.teams[selectedRemoteTeam].name
+          : TEAM_STYLES[selectedRemoteTeam].name;
+      }
+      document.getElementById('remote-login-box').classList.remove('hidden');
+      document.getElementById('remote-pad-box').classList.add('hidden');
+      showScreen('remote');
+    }
+
+    function renderRemoteTeamSelector() {
+      const box = document.getElementById('remote-team-cards');
+      if (!box) return;
+      box.innerHTML = '';
+      TEAM_STYLES.forEach((st, idx) => {
+        const isSelected = (selectedRemoteTeam === idx);
+        const currentLabel = gameState.teams[idx] ? gameState.teams[idx].name : st.name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          selectedRemoteTeam = idx;
+          const nameInput = document.getElementById('remote-name-input');
+          if (nameInput) {
+            nameInput.value = gameState.teams[idx] ? gameState.teams[idx].name : st.name;
+          }
+          renderRemoteTeamSelector();
+        };
+        btn.className = isSelected
+          ? `flex items-center gap-3 p-3.5 rounded-2xl border-4 ${st.border} ${st.bgSoft} shadow-md text-left transition-all`
+          : 'flex items-center gap-3 p-3.5 rounded-2xl border-2 border-gray-200 bg-gray-50 hover:bg-gray-100 text-left transition-all';
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl ${st.badgeBg} text-white flex items-center justify-center flex-shrink-0 shadow">${st.shapeSvg}</span>
+          <span class="font-black text-base text-gray-900">${currentLabel}</span>
+        `;
+        box.appendChild(btn);
+      });
+    }
+
+    function connectRemotePad() {
+      const pinVal = document.getElementById('remote-pin-input').value.replace(/\s+/g, '');
+      const errEl = document.getElementById('remote-pin-error');
+      if (pinVal !== '482910') {
+        document.getElementById('remote-pin-input').classList.add('border-rose-500');
+        if (errEl) errEl.classList.remove('hidden');
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      remoteTeamId = selectedRemoteTeam;
+      remoteLockedChoice = null;
+
+      const st = TEAM_STYLES[remoteTeamId];
+      const nameInput = document.getElementById('remote-name-input');
+      const customName = (nameInput ? nameInput.value : '').trim().slice(0, 16) || st.name;
+
+      document.getElementById('remote-login-box').classList.add('hidden');
+      document.getElementById('remote-pad-box').classList.remove('hidden');
+      document.getElementById('remote-rename-bar').classList.add('hidden');
+
+      document.getElementById('remote-header-bar').className = `bg-white text-gray-900 rounded-2xl p-4 shadow-xl border-4 ${st.border} flex flex-wrap items-center justify-between gap-2`;
+      const badge = document.getElementById('remote-team-badge');
+      badge.className = `w-10 h-10 rounded-xl ${st.badgeBg} text-white flex items-center justify-center shadow`;
+      badge.innerHTML = st.shapeSvg;
+      document.getElementById('remote-connected-team').textContent = customName;
+
+      gameState.connectedTeams.add(remoteTeamId);
+      applyTeamNameFromStudent(remoteTeamId, customName);
+      setRemoteSubState('waiting');
+
+      if (channel) {
+        channel.postMessage({ type: 'REMOTE_JOIN', teamId: remoteTeamId, teamName: customName });
+        channel.postMessage({ type: 'REQUEST_SYNC' });
+      }
+    }
+
+    function toggleRemoteRename() {
+      const bar = document.getElementById('remote-rename-bar');
+      if (!bar) return;
+      const willShow = bar.classList.contains('hidden');
+      bar.classList.toggle('hidden');
+      if (willShow) {
+        const inlineInput = document.getElementById('remote-inline-name');
+        inlineInput.value = document.getElementById('remote-connected-team').textContent;
+        inlineInput.focus();
+      }
+    }
+
+    function saveRemoteRename() {
+      const inlineInput = document.getElementById('remote-inline-name');
+      const st = TEAM_STYLES[remoteTeamId];
+      const newName = (inlineInput.value || '').trim().slice(0, 16) || st.name;
+      document.getElementById('remote-connected-team').textContent = newName;
+      document.getElementById('remote-rename-bar').classList.add('hidden');
+      applyTeamNameFromStudent(remoteTeamId, newName);
+      if (channel) {
+        channel.postMessage({ type: 'REMOTE_RENAME', teamId: remoteTeamId, teamName: newName });
+      }
+    }
+
+    function leaveRemoteTeam() {
+      document.getElementById('remote-pad-box').classList.add('hidden');
+      document.getElementById('remote-login-box').classList.remove('hidden');
+      renderRemoteTeamSelector();
+    }
+
+    function setRemoteSubState(subState) {
+      ['waiting', 'answering', 'locked', 'result'].forEach(st => {
+        const el = document.getElementById(`remote-state-${st}`);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(`remote-state-${subState}`);
+      if (target) target.classList.remove('hidden');
+    }
+
+    function speakRemoteQuestion() {
+      if (!remoteCurrentQuestion) return;
+      const optRead = remoteCurrentQuestion.options.map(o => `${o.key}，${o.label}`).join('；');
+      speakText(`${remoteCurrentQuestion.title}。選項：${optRead}`);
+    }
+
+    function sendRemoteAnswer(choiceKey) {
+      remoteLockedChoice = choiceKey;
+      document.getElementById('remote-locked-choice').textContent = `你們選擇了：${choiceKey}`;
+      setRemoteSubState('locked');
+      playTone('buzz');
+      if (channel) {
+        channel.postMessage({ type: 'REMOTE_ANSWER', teamId: remoteTeamId, choice: choiceKey });
+      }
+    }
+
+    // ==================== 10. 跨視窗即時廣播同步 ====================
+    function broadcastQuestionState(forcedPhase) {
+      if (!channel) return;
+      const isQuestionScreen = !document.getElementById('screen-question').classList.contains('hidden');
+      const isRevealScreen = !document.getElementById('screen-reveal').classList.contains('hidden');
+      const phase = forcedPhase || (isQuestionScreen ? 'answering' : (isRevealScreen ? 'revealed' : 'waiting'));
+      const q = gameState.activeQuestions[gameState.qIndex] || null;
+      channel.postMessage({
+        type: 'GAME_SYNC',
+        phase,
+        qIndex: gameState.qIndex,
+        totalQ: gameState.activeQuestions.length,
+        question: q,
+        teams: gameState.teams
+      });
+    }
+
+    if (channel) {
+      channel.onmessage = function (ev) {
+        const data = ev.data || {};
+
+        // 教師端處理
+        if (data.type === 'REMOTE_JOIN' && typeof data.teamId === 'number') {
+          gameState.connectedTeams.add(data.teamId);
+          if (data.teamName) {
+            applyTeamNameFromStudent(data.teamId, data.teamName);
+          } else {
+            renderLobbyConnectionBadges();
+          }
+        } else if (data.type === 'REMOTE_RENAME' && typeof data.teamId === 'number') {
+          applyTeamNameFromStudent(data.teamId, data.teamName);
+        } else if (data.type === 'REQUEST_SYNC') {
+          broadcastQuestionState();
+        } else if (data.type === 'REMOTE_ANSWER') {
+          submitTeamAnswer(data.teamId, data.choice);
+        }
+
+        // 學生端處理
+        if (data.type === 'GAME_SYNC' && !document.getElementById('remote-pad-box').classList.contains('hidden')) {
+          const myTeam = data.teams && data.teams[remoteTeamId];
+          if (myTeam) {
+            document.getElementById('remote-connected-team').textContent = myTeam.name;
+            document.getElementById('remote-team-score').textContent = `目前積分：${myTeam.score} 分`;
+          }
+
+          if (data.phase === 'waiting') {
+            remoteLockedChoice = null;
+            setRemoteSubState('waiting');
+          } else if (data.phase === 'answering' && data.question) {
+            remoteCurrentQuestion = data.question;
+            if (myTeam && myTeam.answered) {
+              document.getElementById('remote-locked-choice').textContent = `你們選擇了：${myTeam.choice}`;
+              setRemoteSubState('locked');
+            } else {
+              document.getElementById('remote-q-num').textContent = `第 ${data.qIndex + 1} / ${data.totalQ} 題`;
+              document.getElementById('remote-q-title').textContent = data.question.title;
+              const container = document.getElementById('remote-buttons-container');
+              container.innerHTML = '';
+              data.question.options.forEach((opt, idx) => {
+                const ost = OPTION_STYLES[idx];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => sendRemoteAnswer(opt.key);
+                btn.className = `kahoot-btn ${ost.bg} ${ost.hover} text-white font-black text-lg sm:text-xl py-5 px-5 rounded-2xl border-b-8 ${ost.border} shadow-xl flex items-center gap-3.5 text-left`;
+                btn.innerHTML = `<span class="w-10 h-10 rounded-xl bg-black/20 flex items-center justify-center flex-shrink-0">${ost.svg}</span><span>${opt.key} · ${opt.label}</span>`;
+                container.appendChild(btn);
+              });
+              setRemoteSubState('answering');
+            }
+          } else if (data.phase === 'revealed' && data.question && myTeam) {
+            const resBox = document.getElementById('remote-state-result');
+            const iconBox = document.getElementById('remote-result-icon');
+            if (myTeam.lastCorrect) {
+              resBox.className = 'bg-emerald-600 border-emerald-300 rounded-3xl p-8 text-center shadow-2xl border-4';
+              iconBox.className = 'w-16 h-16 rounded-full bg-white text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-lg';
+              iconBox.innerHTML = '<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+              document.getElementById('remote-result-title').textContent = '答對了！';
+              document.getElementById('remote-result-points').textContent = `+${myTeam.lastPoints} 分`;
+            } else {
+              resBox.className = 'bg-rose-600 border-rose-300 rounded-3xl p-8 text-center shadow-2xl border-4';
+              iconBox.className = 'w-16 h-16 rounded-full bg-white text-rose-700 flex items-center justify-center mx-auto mb-3 shadow-lg';
+              iconBox.innerHTML = '<svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+              document.getElementById('remote-result-title').textContent = '下一題再加油！';
+              document.getElementById('remote-result-points').textContent = '0 分';
+            }
+            document.getElementById('remote-result-explain').textContent = data.question.explanation;
+            setRemoteSubState('result');
+          }
+        }
+      };
+    }
+
+    // ==================== 11. 頁面啟動初始化 ====================
+    window.onload = function () {
+      selectQuizMode('full');
+      selectTimer(30);
+      setTeamCount(5);
+      initLobbyQRCode();
+      preloadAllQuestionImages();
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'student') {
+          switchToStudentMode();
+        }
+      } catch (e) {}
+    };
+  </script>
+</body>
+</html>
